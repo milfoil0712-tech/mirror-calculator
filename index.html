@@ -1,0 +1,259 @@
+
+
+<!DOCTYPE html>
+
+<html lang="ja">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>鏡割付計算アプリ</title>
+
+<style>
+
+body{
+
+font-family:sans-serif;
+
+background:#eef1f5;
+
+margin:0;
+
+padding:20px;
+
+color:#172334;
+
+}
+
+h1{font-size:24px;}
+
+.card{
+
+background:white;
+
+padding:20px;
+
+border-radius:15px;
+
+margin-bottom:15px;
+
+}
+
+label{
+
+display:block;
+
+margin-top:15px;
+
+font-weight:bold;
+
+}
+
+input{
+
+width:100%;
+
+padding:12px;
+
+font-size:20px;
+
+box-sizing:border-box;
+
+border:1px solid #aaa;
+
+border-radius:8px;
+
+}
+
+button{
+
+width:100%;
+
+padding:16px;
+
+margin-top:20px;
+
+background:#172334;
+
+color:white;
+
+border:0;
+
+border-radius:10px;
+
+font-size:20px;
+
+}
+
+#result{
+
+font-size:18px;
+
+line-height:1.8;
+
+}
+
+#drawing{
+
+display:flex;
+
+border:5px solid #777;
+
+background:white;
+
+margin-top:20px;
+
+}
+
+.mirror{
+
+background:linear-gradient(135deg,#edf9ff,#b8d2e4);
+
+border:1px solid #777;
+
+flex:1;
+
+display:flex;
+
+flex-direction:column;
+
+align-items:center;
+
+justify-content:center;
+
+font-size:11px;
+
+min-width:0;
+
+}
+
+small{color:#666;}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>鏡割付計算</h1>
+
+<p>4方13S ステンレス金物</p>
+
+<div class="card">
+
+<label>W 金物内々寸法 (mm)</label>
+
+<input id="w" type="number" value="8000">
+
+<label>H 金物外々寸法 (mm)</label>
+
+<input id="h" type="number" value="1800">
+
+<label>鏡の枚数</label>
+
+<input id="n" type="number" value="7">
+
+<label>目地幅 (mm)</label>
+
+<input id="g" type="number" value="1">
+
+<label>左右かかり代・片側 (mm)</label>
+
+<input id="k" type="number" value="5">
+
+<button onclick="calc()">鏡寸法を計算する</button>
+
+</div>
+
+<div class="card">
+
+<h2>計算結果</h2>
+
+<div id="result"></div>
+
+<div id="drawing"></div>
+
+</div>
+
+<script>
+
+function calc(){
+
+const w=Number(document.getElementById('w').value);
+
+const h=Number(document.getElementById('h').value);
+
+const n=Number(document.getElementById('n').value);
+
+const g=Number(document.getElementById('g').value);
+
+const k=Number(document.getElementById('k').value);
+
+const r=document.getElementById('result');
+
+const d=document.getElementById('drawing');
+
+d.innerHTML='';
+
+if(!Number.isInteger(n)||n<1||n>100||w<=0||h<=17||g<0||k<0){
+
+r.textContent='入力寸法を確認してください';
+
+return;
+
+}
+
+const total=w+k*2-g*(n-1);
+
+const mw=Math.floor(total/n);
+
+const mh=Math.floor(h-17);
+
+if(mw<=0){
+
+r.textContent='鏡幅が不足しています';
+
+return;
+
+}
+
+const remain=total-mw*n;
+
+r.innerHTML=
+
+'鏡原寸：<b>'+mw+' × '+mh+' mm</b><br>'+
+
+'数量：'+n+'枚<br>'+
+
+'目地：'+g+' mm<br>'+
+
+'切り捨てによる余り：'+remain.toFixed(2)+' mm<br>'+
+
+'<small>余りは施工前に調整してください。</small>';
+
+d.style.height=Math.max(60,Math.min(240,300*mh/(w+k*2)))+'px';
+
+for(let i=0;i<n;i++){
+
+const m=document.createElement('div');
+
+m.className='mirror';
+
+m.innerHTML='No.'+(i+1)+'<br>'+mw;
+
+d.appendChild(m);
+
+}
+
+}
+
+calc();
+
+</script>
+
+</body>
+
+</html>
