@@ -1,5 +1,3 @@
-
-
 <!DOCTYPE html>
 
 <html lang="ja">
@@ -11,33 +9,42 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
 <title>鏡割付計算アプリ</title>
+
 <link rel="apple-touch-icon" href="30A3B42F-57A0-42CA-A163-194C398CDE36.png">
+
 <style>
+
+*{box-sizing:border-box}
+
 body{
 
-font-family:sans-serif;
+font-family:system-ui,sans-serif;
 
 background:#eef1f5;
 
+color:#172334;
+
 margin:0;
 
-padding:20px;
-
-color:#172334;
+padding:14px;
 
 }
 
-h1{font-size:24px;}
+main{max-width:900px;margin:auto}
+
+h1{font-size:24px}
+
+h2{font-size:19px}
 
 .card{
 
 background:white;
 
-padding:20px;
+padding:16px;
 
-border-radius:15px;
+border-radius:12px;
 
-margin-bottom:15px;
+margin:14px 0;
 
 }
 
@@ -45,25 +52,37 @@ label{
 
 display:block;
 
-margin-top:15px;
-
 font-weight:bold;
+
+margin:10px 0 4px;
 
 }
 
-input{
+input,select{
 
 width:100%;
 
-padding:12px;
-
-font-size:20px;
-
-box-sizing:border-box;
+padding:10px;
 
 border:1px solid #aaa;
 
-border-radius:8px;
+border-radius:7px;
+
+font-size:18px;
+
+background:white;
+
+color:#172334;
+
+}
+
+.grid{
+
+display:grid;
+
+grid-template-columns:1fr 1fr;
+
+gap:10px;
 
 }
 
@@ -71,9 +90,7 @@ button{
 
 width:100%;
 
-padding:16px;
-
-margin-top:20px;
+padding:15px;
 
 background:#172334;
 
@@ -81,55 +98,91 @@ color:white;
 
 border:0;
 
-border-radius:10px;
+border-radius:8px;
 
-font-size:20px;
+font-size:19px;
+
+margin-top:18px;
+
+}
+
+table{
+
+width:100%;
+
+border-collapse:collapse;
+
+font-size:14px;
 
 }
 
-#result{
+td,th{
 
-font-size:18px;
+padding:8px 3px;
 
-line-height:1.8;
+border-bottom:1px solid #ddd;
+
+text-align:right;
 
 }
+
+td:first-child,th:first-child{
+
+text-align:left;
+
+}
+
+small,p{line-height:1.6}
 
 #drawing{
 
-display:flex;
-
-border:5px solid #777;
+overflow:auto;
 
 background:white;
 
-margin-top:20px;
+}
+
+svg{
+
+display:block;
+
+width:100%;
+
+height:auto;
+
+min-width:500px;
 
 }
 
-.mirror{
+.muted{
 
-background:linear-gradient(135deg,#edf9ff,#b8d2e4);
+color:#586575;
 
-border:1px solid #777;
-
-flex:1;
-
-display:flex;
-
-flex-direction:column;
-
-align-items:center;
-
-justify-content:center;
-
-font-size:11px;
-
-min-width:0;
+font-size:13px;
 
 }
 
-small{color:#666;}
+fieldset{
+
+border:1px solid #ddd;
+
+border-radius:8px;
+
+margin:12px 0;
+
+padding:10px;
+
+}
+
+legend{font-weight:bold}
+
+input:disabled{
+
+background:#eee;
+
+color:#888;
+
+}
 
 </style>
 
@@ -137,33 +190,99 @@ small{color:#666;}
 
 <body>
 
-<h1>鏡割付計算</h1>
+<main>
 
-<p>4方13S ステンレス金物</p>
+<h1>鏡割付計算 <small>Ver.2</small></h1>
 
 <div class="card">
 
-<label>W 金物内々寸法 (mm)</label>
+<h2>基本寸法（mm）</h2>
 
-<input id="w" type="number" value="8000">
+<div class="grid">
 
-<label>H 金物外々寸法 (mm)</label>
+<div>
 
-<input id="h" type="number" value="1800">
+<label for="w">W 金物外々</label>
 
-<label>鏡の枚数</label>
+<input id="w" type="number" min="0" step="any" value="8000">
 
-<input id="n" type="number" value="7">
+</div>
 
-<label>目地幅 (mm)</label>
+<div>
 
-<input id="g" type="number" value="1">
+<label for="h">H 金物外々</label>
 
-<label>左右かかり代・片側 (mm)</label>
+<input id="h" type="number" min="0" step="any" value="1800">
 
-<input id="k" type="number" value="5">
+</div>
 
-<button onclick="calc()">鏡寸法を計算する</button>
+<div>
+
+<label for="n">鏡の枚数</label>
+
+<input id="n" type="number" min="1" max="100" value="7">
+
+</div>
+
+<div>
+
+<label for="g">目地幅</label>
+
+<input id="g" type="number" min="0" step="any" value="1">
+
+</div>
+
+</div>
+
+<label for="frame">金物配置</label>
+
+<select id="frame">
+
+<option value="four">四方金物</option>
+
+<option value="tb">上下のみ</option>
+
+</select>
+
+<label for="mode">割付方法</label>
+
+<select id="mode">
+
+<option value="cut">製作寸法均等</option>
+
+<option value="visible">見え掛かり均等</option>
+
+</select>
+
+<fieldset>
+
+<legend>金物詳細</legend>
+
+<div class="grid" id="sides"></div>
+
+<p class="muted">
+
+見付＝外端からガラスが見え始める位置まで。
+
+かかり代＝ガラスが金物に隠れる幅。
+
+上下のみの場合、Wは鏡全体の外幅として扱います。
+
+</p>
+
+</fieldset>
+
+<label for="precision">製作寸法の丸め</label>
+
+<select id="precision">
+
+<option value="1">1 mm 切り捨て</option>
+
+<option value="0.1">0.1 mm 切り捨て</option>
+
+</select>
+
+<button id="go">鏡寸法を計算する</button>
 
 </div>
 
@@ -171,83 +290,499 @@ small{color:#666;}
 
 <h2>計算結果</h2>
 
-<div id="result"></div>
-
-<div id="drawing"></div>
+<div id="result" aria-live="polite"></div>
 
 </div>
 
+<div class="card">
+
+<h2>鏡割付正面図</h2>
+
+<div id="drawing"></div>
+
+<p class="muted">
+
+横にスクロールできます。
+
+図は理論割付位置を表示し、
+
+製作寸法は一覧表で確認してください。
+
+</p>
+
+</div>
+
+</main>
+
 <script>
+
+const $=id=>document.getElementById(id);
+
+const sides=[
+
+['l','左'],
+
+['r','右'],
+
+['t','上'],
+
+['b','下']
+
+];
+
+$('sides').innerHTML=sides.map(([s,name])=>`
+
+<div>
+
+<label for="f${s}">${name} 見付</label>
+
+<input id="f${s}" type="number" min="0" step="any" value="13">
+
+</div>
+
+<div>
+
+<label for="k${s}">${name} かかり代</label>
+
+<input id="k${s}" type="number" min="0" step="any" value="${s==='l'||s==='r'?5:4.5}">
+
+</div>
+
+`).join('');
+
+function num(id){
+
+return $(id).value.trim()===''?NaN:Number($(id).value);
+
+}
+
+function fmt(x){
+
+return Number(x.toFixed(4)).toString();
+
+}
+
+function sync(){
+
+for(const s of ['l','r']){
+
+for(const p of ['f','k']){
+
+$(p+s).disabled=$('frame').value==='tb';
+
+}
+
+}
+
+}
+
+$('frame').onchange=()=>{
+
+sync();
+
+calc();
+
+};
+
+$('go').onclick=calc;
 
 function calc(){
 
-const w=Number(document.getElementById('w').value);
+const w=num('w');
 
-const h=Number(document.getElementById('h').value);
+const h=num('h');
 
-const n=Number(document.getElementById('n').value);
+const n=num('n');
 
-const g=Number(document.getElementById('g').value);
+const g=num('g');
 
-const k=Number(document.getElementById('k').value);
+const step=num('precision');
 
-const r=document.getElementById('result');
+const mode=$('mode').value;
 
-const d=document.getElementById('drawing');
+const f={};
+
+const k={};
+
+for(const [s] of sides){
+
+f[s]=$('f'+s).disabled?0:num('f'+s);
+
+k[s]=$('k'+s).disabled?0:num('k'+s);
+
+}
+
+const r=$('result');
+
+const d=$('drawing');
 
 d.innerHTML='';
 
-if(!Number.isInteger(n)||n<1||n>100||w<=0||h<=17||g<0||k<0){
+function fail(msg){
 
-r.textContent='入力寸法を確認してください';
-
-return;
+r.textContent=msg;
 
 }
 
-const total=w+k*2-g*(n-1);
+if(
 
-const mw=Math.floor(total/n);
+![w,h,n,g,...Object.values(f),...Object.values(k)].every(Number.isFinite)
 
-const mh=Math.floor(h-17);
+||w<=0
 
-if(mw<=0){
+||h<=0
 
-r.textContent='鏡幅が不足しています';
+||!Number.isInteger(n)
 
-return;
+||n<1
 
-}
+||n>100
 
-const remain=total-mw*n;
+||g<0
 
-r.innerHTML=
+||sides.some(([s])=>f[s]<0||k[s]<0||k[s]>f[s])
 
-'鏡原寸：<b>'+mw+' × '+mh+' mm</b><br>'+
+){
 
-'数量：'+n+'枚<br>'+
-
-'目地：'+g+' mm<br>'+
-
-'切り捨てによる余り：'+remain.toFixed(2)+' mm<br>'+
-
-'<small>余りは施工前に調整してください。</small>';
-
-d.style.height=Math.max(60,Math.min(240,300*mh/(w+k*2)))+'px';
-
-for(let i=0;i<n;i++){
-
-const m=document.createElement('div');
-
-m.className='mirror';
-
-m.innerHTML='No.'+(i+1)+'<br>'+mw;
-
-d.appendChild(m);
+return fail('入力寸法を確認してください。かかり代は見付以下にしてください。');
 
 }
 
+const vw=w-f.l-f.r;
+
+const vh=h-f.t-f.b;
+
+const available=vw-g*(n-1);
+
+const rawH=vh+k.t+k.b;
+
+if(available<=0||vh<=0){
+
+return fail('有効開口が不足しています。');
+
 }
+
+const floor=x=>Math.floor((x+1e-9)/step)*step;
+
+const rows=Array.from({length:n},(_,i)=>{
+
+const cover=
+
+(i===0?k.l:0)
+
++(i===n-1?k.r:0);
+
+const raw=mode==='visible'
+
+?available/n+cover
+
+:(available+k.l+k.r)/n;
+
+return {
+
+i:i+1,
+
+raw,
+
+cut:floor(raw),
+
+vis:raw-cover,
+
+cover
+
+};
+
+});
+
+const mh=floor(rawH);
+
+if(
+
+mh<=0
+
+||rows.some(a=>a.cut<=0||a.vis<=0||a.cut-a.cover<=0)
+
+){
+
+return fail('鏡の製作寸法または見え幅が不足しています。');
+
+}
+
+const rem=rows.reduce((a,b)=>a+b.raw-b.cut,0);
+
+r.innerHTML=`
+
+<p>
+
+<b>製作高さ：${fmt(mh)} mm　数量：${n}枚</b>
+
+<br>
+
+有効開口：${fmt(vw)} × ${fmt(vh)} mm
+
+</p>
+
+<table>
+
+<thead>
+
+<tr>
+
+<th>No.</th>
+
+<th>製作W</th>
+
+<th>製作H</th>
+
+<th>見えW※</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+${rows.map(a=>`
+
+<tr>
+
+<td>${a.i}</td>
+
+<td>${fmt(a.cut)}</td>
+
+<td>${fmt(mh)}</td>
+
+<td>${fmt(a.vis)}</td>
+
+</tr>
+
+`).join('')}
+
+</tbody>
+
+</table>
+
+<p>
+
+幅の切り捨て余り：${fmt(rem)} mm
+
+<br>
+
+高さの切り捨て余り：${fmt(rawH-mh)} mm
+
+</p>
+
+<small>
+
+※見えWは丸め前の理論値。
+
+余りの配分、クリアランス、
+
+金物の実寸は発注前に確認してください。
+
+</small>
+
+`;
+
+draw(w,h,n,g,f,rows);
+
+}
+
+function draw(w,h,n,g,f,rows){
+
+const s=Math.min(820/w,360/h);
+
+const W=w*s;
+
+const H=h*s;
+
+const X=100;
+
+const Y=100;
+
+const width=Math.max(420,W+150);
+
+const height=H+180;
+
+let a=`
+
+<svg xmlns="http://www.w3.org/2000/svg"
+
+viewBox="0 0 ${width} ${height}"
+
+style="min-width:${Math.max(500,n*75)}px"
+
+role="img"
+
+aria-label="鏡割付正面図">
+
+<rect width="100%" height="100%" fill="white"/>
+
+<g stroke="#111" fill="none" stroke-width="0.9">
+
+`;
+
+const line=(x,y,u,v)=>
+
+`<path d="M${x} ${y}L${u} ${v}"/>`;
+
+const rect=(x,y,w,h,fill='none')=>
+
+`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}"/>`;
+
+const txt=(x,y,t,size=11,extra='')=>
+
+`<text x="${x}" y="${y}" text-anchor="middle" fill="#111" stroke="none" font-size="${size}" ${extra}>${t}</text>`;
+
+const tick=(x,y)=>
+
+line(x-3,y+3,x+3,y-3);
+
+const dim=(x,u,y,t)=>
+
+line(x,y,u,y)
+
++tick(x,y)
+
++tick(u,y)
+
++txt((x+u)/2,y-5,t);
+
+a+=rect(X,Y,W,H);
+
+a+=rect(
+
+X+f.l*s,
+
+Y+f.t*s,
+
+(w-f.l-f.r)*s,
+
+(h-f.t-f.b)*s
+
+);
+
+for(const [x,y,ww,hh] of [
+
+[X,Y,W,f.t*s],
+
+[X,Y+H-f.b*s,W,f.b*s],
+
+[X,Y+f.t*s,f.l*s,H-(f.t+f.b)*s],
+
+[X+W-f.r*s,Y+f.t*s,f.r*s,H-(f.t+f.b)*s]
+
+]){
+
+if(ww>0&&hh>0){
+
+a+=rect(x,y,ww,hh,'#ddd');
+
+}
+
+}
+
+a+=line(X,Y-5,X,24);
+
+a+=line(X+W,Y-5,X+W,24);
+
+a+=dim(X,X+W,32,`W ${fmt(w)}`);
+
+a+=line(X-5,Y,30,Y);
+
+a+=line(X-5,Y+H,30,Y+H);
+
+a+=line(40,Y,40,Y+H);
+
+a+=tick(40,Y);
+
+a+=tick(40,Y+H);
+
+a+=txt(
+
+31,
+
+Y+H/2,
+
+`H ${fmt(h)}`,
+
+11,
+
+`transform="rotate(-90 31 ${Y+H/2})"`
+
+);
+
+let x=X+f.l*s;
+
+for(const row of rows){
+
+const u=x+row.vis*s;
+
+const top=Y+f.t*s;
+
+const bot=Y+H-f.b*s;
+
+a+=rect(x,top,u-x,bot-top);
+
+a+=line(x,top-4,x,58);
+
+a+=line(u,top-4,u,58);
+
+a+=dim(x,u,66,fmt(row.vis));
+
+a+=txt(
+
+(x+u)/2,
+
+(top+bot)/2,
+
+`No.${row.i}`,
+
+Math.min(12,Math.max(5,(u-x)/4))
+
+);
+
+if(u-x>24&&bot-top>25){
+
+a+=line(x+5,top+18,x+17,top+6);
+
+a+=line(x+5,top+24,x+23,top+6);
+
+}
+
+x=u+g*s;
+
+}
+
+a+=txt(
+
+X+W/2,
+
+Y+H+32,
+
+'鏡割付正面図　単位：mm',
+
+13
+
+);
+
+a+=txt(
+
+X+W/2,
+
+Y+H+49,
+
+'上段：金物外寸　下段：理論見え幅',
+
+10
+
+);
+
+$('drawing').innerHTML=a+'</g></svg>';
+
+}
+
+sync();
 
 calc();
 
