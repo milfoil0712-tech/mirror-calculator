@@ -1,56 +1,679 @@
+
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>鏡割付計算アプリ</title><link rel="apple-touch-icon" href="30A3B42F-57A0-42CA-A163-194C398CDE36.png"><style>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>鏡割付計算アプリ</title>
+<link rel="apple-touch-icon" href="E3C7E0CC-85F4-46D3-A13A-DB43D2409CEA.png">
+<link rel="icon" type="image/png" href="E3C7E0CC-85F4-46D3-A13A-DB43D2409CEA.png">
+<style>
 *{box-sizing:border-box}body{font-family:system-ui,sans-serif;background:#eef1f5;color:#172334;margin:0;padding:14px}main{max-width:900px;margin:auto}h1{font-size:24px}h2{font-size:19px}.card{background:white;padding:16px;border-radius:12px;margin:14px 0}label{display:block;font-weight:bold;margin:10px 0 4px}input,select{width:100%;padding:10px;border:1px solid #aaa;border-radius:7px;font-size:18px;background:white;color:#172334}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}button{width:100%;padding:15px;background:#172334;color:white;border:0;border-radius:8px;font-size:19px;margin-top:18px}table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px 3px;border-bottom:1px solid #ddd;text-align:right}td:first-child,th:first-child{text-align:left}small,p{line-height:1.6}#drawing{overflow:auto;background:white}svg{display:block;width:100%;height:auto;min-width:500px}.muted{color:#586575;font-size:13px}fieldset{border:1px solid #ddd;border-radius:8px;margin:12px 0;padding:10px}legend{font-weight:bold}input:disabled{background:#eee;color:#888}
 #drawing svg{min-width:0}.cutgroup{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;border-bottom:1px solid #ddd;padding:12px 0}.cutgroup strong{font-size:clamp(19px,5vw,28px);color:#125bc4}.cutgroup b{font-size:21px}.summary{display:flex;gap:16px;flex-wrap:wrap;margin:12px 0}.summary b{font-size:20px}#sharePDF{background:#16804b}button[hidden]{display:none}#result td:nth-child(2),#result td:nth-child(3){font-weight:bold;color:#125bc4}.tablewrap{overflow:auto}
- .pdfopen{display:block;text-align:center;background:#52677b;color:white;padding:15px;border-radius:8px;text-decoration:none;margin-top:10px;font-size:17px}.pdfopen[hidden]{display:none}@media print{@page{size:A4 landscape;margin:10mm}body{background:white;padding:0}main{max-width:none}main>h1,main>.card:first-of-type,button,.pdfopen,#pdfStatus{display:none!important}.card{padding:0;margin:0 0 8px;box-shadow:none}#drawing{overflow:visible}#drawing svg{width:100%;min-width:0!important;max-height:95mm}table{font-size:11px}td,th{padding:3px}tr{break-inside:avoid}thead{display:table-header-group}.cutgroup{padding:4px 0}.summary{margin:4px 0}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.pdfopen{display:block;text-align:center;background:#52677b;color:white;padding:15px;border-radius:8px;text-decoration:none;margin-top:10px;font-size:17px}.pdfopen[hidden]{display:none}@media print{@page{size:A4 landscape;margin:10mm}body{background:white;padding:0}main{max-width:none}main>h1,main>.card:first-of-type,button,.pdfopen,#pdfStatus{display:none!important}.card{padding:0;margin:0 0 8px;box-shadow:none}#drawing{overflow:visible}#drawing svg{width:100%;min-width:0!important;max-height:95mm}table{font-size:11px}td,th{padding:3px}tr{break-inside:avoid}thead{display:table-header-group}.cutgroup{padding:4px 0}.summary{margin:4px 0}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 .settings label{font-size:14px;color:#485565;margin-top:12px}.choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.choices.two{grid-template-columns:repeat(2,minmax(0,1fr))}.choices.six{grid-template-columns:repeat(6,minmax(0,1fr))}.choices button,.countrow button{margin:0;padding:10px 3px;font-size:14px;background:#fff;border:1px solid #b9c4ce;color:#172334;border-radius:7px;font-weight:600}.choices button[aria-pressed="true"]{background:#172334;color:#fff;border-color:#172334}.countrow{display:grid;grid-template-columns:1fr 38px 68px 38px;align-items:center;gap:7px;margin:12px 0}.countrow label{margin:0;color:#172334}.countrow input{text-align:center;padding:8px 0}.countrow button{font-size:20px;line-height:1}.settings input[type=number]{min-width:0}#drawing{margin-top:18px;padding-top:8px;border-top:1px solid #e0e5eb}#drawing p{font-size:12px;margin:0 0 3px}#detail{margin:8px 0 18px}#detail summary{cursor:pointer;text-align:center;font-size:15px;font-weight:bold;padding:10px;border:1px solid #b9c4ce;border-radius:8px;list-style:none}#detail summary::after{content:' ▾'}#detail[open] summary::after{content:' ▴'}#detail summary::-webkit-details-marker{display:none}.cutgroup{display:block;text-align:center;padding:12px 0}.cutgroup strong{display:block;color:#125bc4;font-size:clamp(21px,6vw,30px)}.cutgroup b{display:block;margin-top:4px;font-size:23px}.cutgroup small{display:block;color:#586575}.totalcount{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #ddd;font-weight:bold}.totalcount b{font-size:34px;color:#125bc4;line-height:1.1}.totalcount b span{font-size:20px}.summary{justify-content:space-between}.pdfcontrols{margin-top:12px}.sheetdetails summary{cursor:pointer;color:#485565;font-weight:bold;font-size:14px;padding:9px 0}@media print{main>.card:first-of-type{display:block!important}.settings,.pdfcontrols{display:none!important}.sheetdetails{display:block!important}.sheetdetails>.tablewrap{display:block!important}}
-</style></head><body><main><h1>鏡割付計算 <small>Ver.2.5.0</small></h1><div class="card"><h2>鏡割付正面図</h2><div class="settings"><div class="grid"><div><label for="w">W 金物外々</label><input id="w" type="number" inputmode="decimal" min="0" step="any" value="8000"></div><div><label for="h">H 金物外々</label><input id="h" type="number" inputmode="decimal" min="0" step="any" value="1800"></div></div><div class="countrow"><label for="n">鏡の枚数</label><button type="button" id="minus" aria-label="枚数を減らす">−</button><input id="n" type="number" inputmode="numeric" min="1" max="100" value="7"><button type="button" id="plus" aria-label="枚数を増やす">＋</button></div><input id="thickness" type="hidden" value="5"><label>金物配置</label><input id="frame" type="hidden" value="four"><div class="choices" data-target="frame"><button type="button" data-value="four">四方金物</button><button type="button" data-value="tb">上下金物</button><button type="button" data-value="none">金物なし</button></div><label>突き合わせ目地（mm）</label><input id="g" type="hidden" value="1"><div class="choices six" data-target="g"><button type="button" data-value="1">1</button><button type="button" data-value="2">2</button><button type="button" data-value="3">3</button><button type="button" data-value="4">4</button><button type="button" data-value="5">5</button><button type="button" data-value="6">6</button></div><label>割付方法</label><input id="mode" type="hidden" value="cut"><div class="choices two" data-target="mode"><button type="button" data-value="cut">出来寸法均等</button><button type="button" data-value="visible">見付寸法均等</button></div></div><div id="drawing"></div><details class="settings" id="detail"><summary>⚙ 詳細設定</summary><fieldset><legend>金物詳細</legend><div class="grid" id="sides"></div><p class="muted">見付＝外端からガラスが見え始める位置まで。かかり代＝ガラスが金物に隠れる幅。上下のみの場合、Wは鏡全体の外幅です。金物なしの場合、W・Hは鏡全体の外々寸法です。</p></fieldset><label for="precision">製作寸法の丸め</label><select id="precision"><option value="1">1 mm 切り捨て</option><option value="0.1">0.1 mm 切り捨て</option></select></details><div id="result" aria-live="polite"></div><div class="pdfcontrols"><button id="makePDF">PDF作成</button><button id="sharePDF" hidden>PDFを共有（LINEなど）</button><a id="openPDF" class="pdfopen" target="_blank" rel="noopener" hidden>PDFを開く（共有・保存）</a><button id="savePDF" hidden>PDFをファイルに保存</button><button id="printPDF">印刷・PDF保存（予備）</button><p id="pdfStatus" class="muted" aria-live="polite"></p></div></div></main><script>
-const $=id=>document.getElementById(id);const sides=[['l','左'],['r','右'],['t','上'],['b','下']];$('sides').innerHTML=sides.map(([s,name])=>`<div><label for="f${s}">${name} 見付</label><input id="f${s}" type="number" min="0" step="any" value="13"></div><div><label for="k${s}">${name} かかり代</label><input id="k${s}" type="number" min="0" step="any" value="${s==='l'||s==='r'?5:4.5}"></div>`).join('');
-function num(id){return $(id).value.trim()===''?NaN:Number($(id).value)}function fmt(x){return Number(x.toFixed(4)).toString()}function sync(){const frame=$('frame').value;for(const [s] of sides)for(const p of ['f','k'])$(p+s).disabled=frame==='none'||(frame==='tb'&&(s==='l'||s==='r'));document.querySelector('label[for="w"]').textContent=frame==='four'?'W 金物外々':'W 鏡全体外々';document.querySelector('label[for="h"]').textContent=frame==='none'?'H 鏡外々':'H 金物外々'}
-function calc(){const w=num('w'),h=num('h'),n=num('n'),g=num('g'),step=num('precision'),mode=$('mode').value;const f={},k={};for(const [s] of sides){f[s]=$('f'+s).disabled?0:num('f'+s);k[s]=$('k'+s).disabled?0:num('k'+s)}const r=$('result'),d=$('drawing');d.innerHTML='';report=null;clearPDF();function fail(msg){r.textContent=msg;$('makePDF').disabled=true;$('printPDF').disabled=true}if(![w,h,n,g,...Object.values(f),...Object.values(k)].every(Number.isFinite)||w<=0||h<=0||!Number.isInteger(n)||n<1||n>100||g<0||sides.some(([s])=>f[s]<0||k[s]<0||k[s]>f[s]))return fail('入力寸法を確認してください。かかり代は見付以下にしてください。');const vw=w-f.l-f.r,vh=h-f.t-f.b,available=vw-g*(n-1),rawH=vh+k.t+k.b;if(available<=0||vh<=0)return fail('有効開口が不足しています。');const floor=x=>Math.floor((x+1e-9)/step)*step;const rows=Array.from({length:n},(_,i)=>{const cover=(i===0?k.l:0)+(i===n-1?k.r:0);const raw=mode==='visible'?available/n+cover:(available+k.l+k.r)/n;return {i:i+1,raw,cut:floor(raw),vis:raw-cover,cover}});const mh=floor(rawH);if(mh<=0||rows.some(a=>a.cut<=0||a.vis<=0||a.cut-a.cover<=0))return fail('鏡の製作寸法または見え幅が不足しています。');const thickness=num('thickness');for(const a of rows)a.kg=a.cut*mh*thickness*2.5/1000000;const total=rows.reduce((sum,a)=>sum+a.kg,0);const rem=rows.reduce((a,b)=>a+b.raw-b.cut,0);report={w,h,n,g,f,k,rows,mh,thickness,total,rem,rawH,vw,vh,mode,frame:$('frame').value};$('makePDF').disabled=false;$('printPDF').disabled=false;renderResult(report);draw(w,h,n,g,f,rows,mh,thickness,total)}
-let report=null,pdfFile=null,pdfVersion=0,pdfURL=null;
-function groupRows(rows){const groups=new Map();for(const row of rows){const key=fmt(row.cut);if(!groups.has(key))groups.set(key,{cut:row.cut,qty:0});groups.get(key).qty++}return [...groups.values()]}
-function renderResult(p){const {rows,mh,thickness,total,rem,rawH,vw,vh}=p;$('result').innerHTML=`<h2>鏡の出来寸法（mm）</h2>${groupRows(rows).map(a=>`<div class="cutgroup"><strong>W${fmt(a.cut)} × H${fmt(mh)}</strong><b>${a.qty}枚</b><small>MR${thickness} ／ 1枚 ${rows.find(r=>fmt(r.cut)===fmt(a.cut)).kg.toFixed(1)}kg</small></div>`).join('')}<div class="totalcount"><span>鏡の総枚数</span><b>${p.n}<span> 枚</span></b></div><div class="summary"><span>鏡の総重量</span><b>${total.toFixed(1)} kg</b></div><details class="sheetdetails"><summary>製作寸法一覧・計算詳細</summary><p class="muted">最大1枚重量：${Math.max(...rows.map(a=>a.kg)).toFixed(1)} kg<br>有効開口：W${fmt(vw)} × H${fmt(vh)} mm<br>幅の切り捨て余り：${fmt(rem)} mm ／ 高さ：${fmt(rawH-mh)} mm</p><div class="tablewrap"><table><thead><tr><th>No.</th><th>W</th><th>H</th><th>見えW※</th><th>重量(kg)</th></tr></thead><tbody>${rows.map(a=>`<tr><td>${a.i}</td><td>${fmt(a.cut)}</td><td>${fmt(mh)}</td><td>${fmt(a.vis)}</td><td>${a.kg.toFixed(1)}</td></tr>`).join('')}</tbody></table></div><p class="muted">※見えWは丸め前の理論値。鏡のみの概算重量。余りの配分・クリアランス・金物実寸は発注前に確認してください。</p></details>`}
-function draw(w,h,n,g,f,rows,mh,thickness,total){
- const W=Math.max(662,n*94),H=Math.max(149,Math.min(460,W*h/w)),X=24,Y=75,viewW=W+88,viewH=Y+H+85;
- const sx=W/w,sy=H/h,blue='#125bc4';
- const band=(v,scale,max)=>v>0?Math.min(max,Math.max(4.6,v*scale)):0;
- const L=band(f.l,sx,W/4),R=band(f.r,sx,W/4),T=band(f.t,sy,H/4),B=band(f.b,sy,H/4);
- const insideW=W-L-R,insideH=H-T-B;
- const gapPx=n>1?Math.min(insideW/(n-1)*.7,g>0?Math.max(.8,g*sx):.65):0;
- const visSum=rows.reduce((sum,row)=>sum+row.vis,0),mirrorW=insideW-gapPx*(n-1);
- const txt=(x,y,t,size=16,color='#111',extra='')=>`<text x="${x}" y="${y}" text-anchor="middle" fill="${color}" font-size="${size}" font-family="sans-serif" ${extra}>${t}</text>`;
- const line=(x,y,u,v)=>`<path d="M${x} ${y}L${u} ${v}" stroke="#333" stroke-width="1.3" fill="none"/>`;
- const rect=(x,y,w,h,fill,stroke='none',sw=.7)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
- let a=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${viewW} ${viewH}" style="min-width:${Math.max(0,n*43)}px" role="img" aria-label="鏡割付正面図"><defs>
- <linearGradient id="mirror" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#b5cbd7"/><stop offset="42%" stop-color="#e8f1f5"/><stop offset="65%" stop-color="#d2e2e9"/><stop offset="100%" stop-color="#9db8c8"/></linearGradient>
- <linearGradient id="stH" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#a4a9ad"/><stop offset="35%" stop-color="#e0e3e5"/><stop offset="70%" stop-color="#c3c8cb"/><stop offset="100%" stop-color="#8f969b"/></linearGradient>
- <linearGradient id="stV" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#92999d"/><stop offset="40%" stop-color="#e7eaec"/><stop offset="100%" stop-color="#a2a7ac"/></linearGradient></defs><rect width="100%" height="100%" fill="white"/>`;
- a+=line(X,Y-4,X,25)+line(X+W,Y-4,X+W,25)+line(X,40,X+W,40)+line(X-5,45,X+5,35)+line(X+W-5,45,X+W+5,35)+txt(X+W/2,30,`W${fmt(w)}`,26,'#17212a','font-weight="bold"');
- const dx=X+W+21;a+=line(X+W+4,Y,dx+9,Y)+line(X+W+4,Y+H,dx+9,Y+H)+line(dx,Y,dx,Y+H)+line(dx-5,Y+5,dx+5,Y-5)+line(dx-5,Y+H+5,dx+5,Y+H-5)+txt(dx+24,Y+H/2,`H${fmt(h)}`,23,'#17212a',`font-weight="bold" transform="rotate(-90 ${dx+24} ${Y+H/2})"`);
- a+=rect(X,Y,W,H,'#fff');let x=X+L;const top=Y+T,bot=Y+H-B;
- for(const row of rows){const ww=mirrorW*row.vis/visSum,cx=x+ww/2,cy=(top+bot)/2,fs=Math.min(26,ww/Math.max(2.6,String(row.i).length+1),(bot-top)/3.5),ws=Math.min(17,ww/(row.kg.toFixed(1).length+2)*1.45),ds=Math.min(20,ww/(fmt(row.cut).length+1)*1.55);a+=rect(x,top,ww,insideH,'url(#mirror)','#778e9e');if(ww>26&&insideH>35)a+=`<path d="M${x+10} ${top+30}l16 -23 M${x+19} ${top+30}l16 -23" stroke="white" stroke-width="2.5" opacity=".85"/>`;a+=txt(cx,cy-2,row.i<=20?String.fromCharCode(0x2460+row.i-1):String(row.i),fs,'#294254','font-weight="bold"');a+=txt(cx,cy+Math.min(24,insideH/3),`${row.kg.toFixed(1)}kg`,ws,'#294254');a+=txt(cx,Y+H+29,`W${fmt(row.cut)}`,ds,blue,'font-weight="bold"');x+=ww+gapPx}
- if(T)a+=rect(X,Y,W,T,'url(#stH)','#737c82',.65);if(B)a+=rect(X,Y+H-B,W,B,'url(#stH)','#737c82',.65);if(L)a+=rect(X,Y+T,L,insideH,'url(#stV)','#737c82',.65);if(R)a+=rect(X+W-R,Y+T,R,insideH,'url(#stV)','#737c82',.65);
- if(T)a+=`<path d="M${X} ${Y+1.4}h${W}" stroke="white" stroke-width=".8" opacity=".8"/>`;if(B)a+=`<path d="M${X} ${Y+H-B+1.4}h${W}" stroke="white" stroke-width=".8" opacity=".8"/>`;
- const ly=Y+H+60;if(L||R||T||B)a+=rect(X,ly,30,12,'url(#stH)','#82898d')+txt(X+38,ly+11,'SUS 13S',15,'#465663','style="text-anchor:start"');
- a+=rect(X+W-135,ly,24,12,'url(#mirror)','#778e9e')+txt(X+W-103,ly+11,`鏡 MR${thickness}`,15,'#465663','style="text-anchor:start"');
- a+='</svg>';
- $('drawing').innerHTML=`<p style="font-weight:bold">MR${thickness} ／ ${n}枚 ／ 目地 ${fmt(g)}mm</p>`+a;
+</style>
+</head>
+<body>
+<main>
+<h1>鏡割付計算 <small>Ver.2.5.0</small></h1>
+
+<div class="card">
+<h2>鏡割付正面図</h2>
+<div class="settings">
+<div class="grid">
+<div>
+<label for="w">W 金物外々</label>
+<input id="w" type="number" inputmode="decimal" min="0" step="any" value="8000">
+</div>
+<div>
+<label for="h">H 金物外々</label>
+<input id="h" type="number" inputmode="decimal" min="0" step="any" value="1800">
+</div>
+</div>
+
+<div class="countrow">
+<label for="n">鏡の枚数</label>
+<button type="button" id="minus" aria-label="枚数を減らす">−</button>
+<input id="n" type="number" inputmode="numeric" min="1" max="100" value="7">
+<button type="button" id="plus" aria-label="枚数を増やす">＋</button>
+</div>
+
+<input id="thickness" type="hidden" value="5">
+
+<label>金物配置</label>
+<input id="frame" type="hidden" value="four">
+<div class="choices" data-target="frame">
+<button type="button" data-value="four">四方金物</button>
+<button type="button" data-value="tb">上下金物</button>
+<button type="button" data-value="none">金物なし</button>
+</div>
+
+<label>突き合わせ目地（mm）</label>
+<input id="g" type="hidden" value="1">
+<div class="choices six" data-target="g">
+<button type="button" data-value="1">1</button>
+<button type="button" data-value="2">2</button>
+<button type="button" data-value="3">3</button>
+<button type="button" data-value="4">4</button>
+<button type="button" data-value="5">5</button>
+<button type="button" data-value="6">6</button>
+</div>
+
+<label>割付方法</label>
+<input id="mode" type="hidden" value="cut">
+<div class="choices two" data-target="mode">
+<button type="button" data-value="cut">出来寸法均等</button>
+<button type="button" data-value="visible">見付寸法均等</button>
+</div>
+</div>
+
+<div id="drawing"></div>
+
+<details class="settings" id="detail">
+<summary>⚙ 詳細設定</summary>
+<fieldset>
+<legend>金物詳細</legend>
+<div class="grid" id="sides"></div>
+<p class="muted">見付＝外端からガラスが見え始める位置まで。かかり代＝ガラスが金物に隠れる幅。上下のみの場合、Wは鏡全体の外幅です。金物なしの場合、W・Hは鏡全体の外々寸法です。</p>
+</fieldset>
+<label for="precision">製作寸法の丸め</label>
+<select id="precision">
+<option value="1">1 mm 切り捨て</option>
+<option value="0.1">0.1 mm 切り捨て</option>
+</select>
+</details>
+
+<div id="result" aria-live="polite"></div>
+
+<div class="pdfcontrols">
+<button id="makePDF">PDF作成</button>
+<button id="sharePDF" hidden>PDFを共有（LINEなど）</button>
+<a id="openPDF" class="pdfopen" target="_blank" rel="noopener" hidden>PDFを開く（共有・保存）</a>
+<button id="savePDF" hidden>PDFをファイルに保存</button>
+<button id="printPDF">印刷・PDF保存（予備）</button>
+<p id="pdfStatus" class="muted" aria-live="polite"></p>
+</div>
+</div>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const sides=[['l','左'],['r','右'],['t','上'],['b','下']];
+
+$('sides').innerHTML=sides.map(([s,name])=>`
+<div>
+<label for="f${s}">${name} 見付</label>
+<input id="f${s}" type="number" min="0" step="any" value="13">
+</div>
+<div>
+<label for="k${s}">${name} かかり代</label>
+<input id="k${s}" type="number" min="0" step="any" value="${s==='l'||s==='r'?5:4.5}">
+</div>`).join('');
+
+function num(id){
+return $(id).value.trim()===''?NaN:Number($(id).value)
 }
-function clearPDF(){pdfVersion++;pdfFile=null;if(pdfURL){URL.revokeObjectURL(pdfURL);pdfURL=null;}$('openPDF').removeAttribute('href');$('openPDF').hidden=true;$('sharePDF').hidden=true;$('savePDF').hidden=true;$('pdfStatus').textContent='';}
-function jpegBytes(canvas){return Uint8Array.from(atob(canvas.toDataURL('image/jpeg',.92).split(',')[1]),c=>c.charCodeAt(0))}
-// PDF: each canvas is embedded as an A4 landscape page, without a server or library.
-function makePDFBytes(images){const enc=new TextEncoder(),parts=[],offsets=[0];let len=0;const put=v=>{const b=typeof v==='string'?enc.encode(v):v;parts.push(b);len+=b.length};const obj=(id,body)=>{offsets[id]=len;put(`${id} 0 obj\n`);body();put('\nendobj\n')};put('%PDF-1.4\n');obj(1,()=>put('<< /Type /Catalog /Pages 2 0 R >>'));obj(2,()=>put(`<< /Type /Pages /Count ${images.length} /Kids [${images.map((_,i)=>`${3+i*3} 0 R`).join(' ')}] >>`));images.forEach((im,i)=>{const p=3+i*3,content='q\n841.89 0 0 595.28 0 0 cm\n/Im0 Do\nQ\n';obj(p,()=>put(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 841.89 595.28] /Resources << /XObject << /Im0 ${p+2} 0 R >> >> /Contents ${p+1} 0 R >>`));obj(p+1,()=>put(`<< /Length ${enc.encode(content).length} >>\nstream\n${content}endstream`));obj(p+2,()=>{put(`<< /Type /XObject /Subtype /Image /Width 1600 /Height 1131 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${im.length} >>\nstream\n`);put(im);put('\nendstream')})});const xref=len;put(`xref\n0 ${offsets.length}\n0000000000 65535 f \n`);for(let i=1;i<offsets.length;i++)put(`${String(offsets[i]).padStart(10,'0')} 00000 n \n`);put(`trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);return new Blob(parts,{type:'application/pdf'})}
-async function exportPDF(p){const svg=$('drawing').querySelector('svg').cloneNode(true);const vb=svg.viewBox.baseVal;svg.setAttribute('width',vb.width);svg.setAttribute('height',vb.height);svg.removeAttribute('style');const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml;charset=utf-8'}));const im=new Image();try{await new Promise((resolve,reject)=>{im.onload=resolve;im.onerror=reject;im.src=url});const pages=[];let index=0;do{const c=document.createElement('canvas');c.width=1600;c.height=1131;const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,1600,1131);const text=(t,x,y,size=25,color='#172334',bold=false,align='left')=>{ctx.fillStyle=color;ctx.font=`${bold?'bold ':''}${size}px sans-serif`;ctx.textAlign=align;ctx.fillText(t,x,y)};text('鏡割付・製作寸法',64,70,42,'#172334',true);text(`W${fmt(p.w)} × H${fmt(p.h)} mm  ／ MR${p.thickness} ／ ${p.n}枚 ／ 目地 ${fmt(p.g)}mm`,64,117,27);text(`${p.frame==='four'?'四方金物':p.frame==='tb'?'上下のみ':'金物なし（鏡のみ）'} ／ ${p.mode==='cut'?'製作寸法均等':'見え掛かり均等'}　総重量 ${p.total.toFixed(1)}kg`,64,153,25);let y=190;if(index===0){const scale=Math.min(1472/im.naturalWidth,390/im.naturalHeight);const iw=im.naturalWidth*scale,ih=im.naturalHeight*scale;ctx.drawImage(im,(1600-iw)/2,y,iw,ih);y+=ih+40;}text('製作寸法一覧（mm）',64,y,30,'#172334',true);y+=19;ctx.fillStyle='#e6edf2';ctx.fillRect(64,y,1472,44);y+=31;const cols=[100,460,820,1170,1480];['No.','W','H','見えW※','重量 kg'].forEach((t,i)=>text(t,cols[i],y,25,'#172334',true,i?'right':'left'));y+=40;while(index<p.rows.length&&y<=1000){const a=p.rows[index++];const vals=[String(a.i),fmt(a.cut),fmt(p.mh),fmt(a.vis),a.kg.toFixed(1)];vals.forEach((t,i)=>text(t,cols[i],y,25,i===1||i===2?'#125bc4':'#172334',i===1||i===2,i?'right':'left'));ctx.strokeStyle='#d4d9df';ctx.beginPath();ctx.moveTo(64,y+12);ctx.lineTo(1536,y+12);ctx.stroke();y+=38;}text(`幅の切り捨て余り ${fmt(p.rem)}mm ／ 高さ ${fmt(p.rawH-p.mh)}mm　※見えWは理論値・発注前要確認`,64,1075,21);text(`${pages.length+1}`,1536,1075,21,'#172334',false,'right');pages.push(jpegBytes(c));}while(index<p.rows.length);return makePDFBytes(pages)}finally{URL.revokeObjectURL(url)}}
-function canSharePDF(){try{return !!(pdfFile&&navigator.share&&(!navigator.canShare||navigator.canShare({files:[pdfFile]})))}catch(e){return false}}
-$('makePDF').onclick=async()=>{calc();if(!report)return;const p=report,ver=pdfVersion;$('makePDF').disabled=true;$('pdfStatus').textContent='PDFを作成中…';try{const blob=await exportPDF(p);if(ver!==pdfVersion)return;pdfFile=new File([blob],`mirror_W${fmt(p.w)}_H${fmt(p.h)}.pdf`,{type:'application/pdf'});pdfURL=URL.createObjectURL(pdfFile);$('openPDF').href=pdfURL;$('openPDF').hidden=false;$('sharePDF').hidden=false;$('savePDF').hidden=false;$('pdfStatus').textContent='PDF作成完了。「PDFを共有」を押してください。LINEが表示されない場合は「PDFを開く」または「PDFをファイルに保存」から、iPhoneのファイルアプリで共有してください。'}catch(e){$('pdfStatus').textContent='PDF作成に失敗しました。Safariで開き直すか、「印刷・PDF保存（予備）」をお試しください。';}finally{$('makePDF').disabled=false}};
-$('sharePDF').onclick=async()=>{if(!pdfFile)return;if(!canSharePDF()){$('pdfStatus').textContent='この画面では直接ファイル共有できません。「PDFを開く」または「PDFをファイルに保存」を使い、ファイルアプリで長押し→共有→LINEを選択してください。';return;}try{await navigator.share({files:[pdfFile]})}catch(e){if(e.name!=='AbortError')$('pdfStatus').textContent='直接共有できませんでした。「PDFを開く」または「PDFをファイルに保存」をお試しください。'}};
-$('savePDF').onclick=()=>{if(!pdfFile||!pdfURL)return;const a=document.createElement('a');a.href=pdfURL;a.download=pdfFile.name;document.body.appendChild(a);a.click();a.remove();$('pdfStatus').textContent='保存先（ダウンロード／ファイル）を確認し、PDFを長押しして共有してください。保存できない場合はSafariで開いてお試しください。'};
-$('printPDF').onclick=()=>{calc();if(!report)return;const d=document.querySelector('.sheetdetails');if(d)d.open=true;try{window.print()}catch(e){$('pdfStatus').textContent='印刷画面が開かない場合はSafariでアプリを開いてください。'}};
-function refreshChoices(){document.querySelectorAll('.choices').forEach(group=>{const value=$(group.dataset.target).value;group.querySelectorAll('button').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.value===value)))})}
-document.querySelectorAll('.choices').forEach(group=>group.querySelectorAll('button').forEach(button=>button.addEventListener('click',()=>{$(group.dataset.target).value=button.dataset.value;refreshChoices();sync();calc()})));
-for(const [id,delta] of [['minus',-1],['plus',1]])$(id).onclick=()=>{$('n').value=Math.max(1,Math.min(100,(Math.floor(num('n'))||1)+delta));calc()};
-document.querySelector('.card').addEventListener('input',e=>{if(e.target.matches('input[type=number],select'))calc()});
-document.querySelector('.card').addEventListener('change',e=>{if(e.target.matches('select'))calc()});
-refreshChoices();sync();calc();
-</script></body></html>
+
+function fmt(x){
+return Number(x.toFixed(4)).toString()
+}
+
+function sync(){
+const frame=$('frame').value;
+for(const [s] of sides)
+for(const p of ['f','k'])
+$(p+s).disabled=frame==='none'||(frame==='tb'&&(s==='l'||s==='r'));
+
+document.querySelector('label[for="w"]').textContent=frame==='four'?'W 金物外々':'W 鏡全体外々';
+document.querySelector('label[for="h"]').textContent=frame==='none'?'H 鏡外々':'H 金物外々'
+}
+
+function calc(){
+const w=num('w'),h=num('h'),n=num('n'),g=num('g'),step=num('precision'),mode=$('mode').value;
+const f={},k={};
+
+for(const [s] of sides){
+f[s]=$('f'+s).disabled?0:num('f'+s);
+k[s]=$('k'+s).disabled?0:num('k'+s)
+}
+
+const r=$('result'),d=$('drawing');
+d.innerHTML='';
+report=null;
+clearPDF();
+
+function fail(msg){
+r.textContent=msg;
+$('makePDF').disabled=true;
+$('printPDF').disabled=true
+}
+
+if(![w,h,n,g,...Object.values(f),...Object.values(k)].every(Number.isFinite)||w<=0||h<=0||!Number.isInteger(n)||n<1||n>100||g<0||sides.some(([s])=>f[s]<0||k[s]<0||k[s]>f[s]))
+return fail('入力寸法を確認してください。かかり代は見付以下にしてください。');
+
+const vw=w-f.l-f.r,vh=h-f.t-f.b;
+const available=vw-g*(n-1);
+const rawH=vh+k.t+k.b;
+
+if(available<=0||vh<=0)
+return fail('有効開口が不足しています。');
+
+const floor=x=>Math.floor((x+1e-9)/step)*step;
+
+const rows=Array.from({length:n},(_,i)=>{
+const cover=(i===0?k.l:0)+(i===n-1?k.r:0);
+const raw=mode==='visible'?available/n+cover:(available+k.l+k.r)/n;
+return {i:i+1,raw,cut:floor(raw),vis:raw-cover,cover}
+});
+
+const mh=floor(rawH);
+
+if(mh<=0||rows.some(a=>a.cut<=0||a.vis<=0||a.cut-a.cover<=0))
+return fail('鏡の製作寸法または見え幅が不足しています。');
+
+const thickness=num('thickness');
+for(const a of rows)
+a.kg=a.cut*mh*thickness*2.5/1000000;
+
+const total=rows.reduce((sum,a)=>sum+a.kg,0);
+const rem=rows.reduce((a,b)=>a+b.raw-b.cut,0);
+
+report={w,h,n,g,f,k,rows,mh,thickness,total,rem,rawH,vw,vh,mode,frame:$('frame').value};
+
+$('makePDF').disabled=false;
+$('printPDF').disabled=false;
+
+renderResult(report);
+draw(w,h,n,g,f,rows,mh,thickness,total)
+}
+
+let report=null,pdfFile=null,pdfVersion=0,pdfURL=null;
+
+function groupRows(rows){
+const groups=new Map();
+for(const row of rows){
+const key=fmt(row.cut);
+if(!groups.has(key))
+groups.set(key,{cut:row.cut,qty:0});
+groups.get(key).qty++
+}
+return [...groups.values()]
+}
+
+function renderResult(p){
+const {rows,mh,thickness,total,rem,rawH,vw,vh}=p;
+
+$('result').innerHTML=`
+<h2>鏡の出来寸法（mm）</h2>
+${groupRows(rows).map(a=>`
+<div class="cutgroup">
+<strong>W${fmt(a.cut)} × H${fmt(mh)}</strong>
+<b>${a.qty}枚</b>
+<small>MR${thickness} ／ 1枚 ${rows.find(r=>fmt(r.cut)===fmt(a.cut)).kg.toFixed(1)}kg</small>
+</div>`).join('')}
+
+<div class="totalcount">
+<span>鏡の総枚数</span>
+<b>${p.n}<span> 枚</span></b>
+</div>
+
+<div class="summary">
+<span>鏡の総重量</span>
+<b>${total.toFixed(1)} kg</b>
+</div>
+
+<details class="sheetdetails">
+<summary>製作寸法一覧・計算詳細</summary>
+
+<p class="muted">
+最大1枚重量：${Math.max(...rows.map(a=>a.kg)).toFixed(1)} kg<br>
+有効開口：W${fmt(vw)} × H${fmt(vh)} mm<br>
+幅の切り捨て余り：${fmt(rem)} mm ／ 高さ：${fmt(rawH-mh)} mm
+</p>
+
+<div class="tablewrap">
+<table>
+<thead>
+<tr><th>No.</th><th>W</th><th>H</th><th>見えW※</th><th>重量(kg)</th></tr>
+</thead>
+<tbody>
+${rows.map(a=>`
+<tr>
+<td>${a.i}</td>
+<td>${fmt(a.cut)}</td>
+<td>${fmt(mh)}</td>
+<td>${fmt(a.vis)}</td>
+<td>${a.kg.toFixed(1)}</td>
+</tr>`).join('')}
+</tbody>
+</table>
+</div>
+
+<p class="muted">※見えWは丸め前の理論値。鏡のみの概算重量。余りの配分・クリアランス・金物実寸は発注前に確認してください。</p>
+</details>`
+}
+
+function draw(w,h,n,g,f,rows,mh,thickness,total){
+
+const W=Math.max(662,n*94),
+H=Math.max(149,Math.min(460,W*h/w)),
+X=24,Y=75,viewW=W+88,viewH=Y+H+85;
+
+const sx=W/w,sy=H/h,blue='#125bc4';
+
+const band=(v,scale,max)=>v>0?Math.min(max,Math.max(4.6,v*scale)):0;
+
+const L=band(f.l,sx,W/4),
+R=band(f.r,sx,W/4),
+T=band(f.t,sy,H/4),
+B=band(f.b,sy,H/4);
+
+const insideW=W-L-R,insideH=H-T-B;
+
+const gapPx=n>1?Math.min(insideW/(n-1)*.7,g>0?Math.max(.8,g*sx):.65):0;
+
+const visSum=rows.reduce((sum,row)=>sum+row.vis,0),
+mirrorW=insideW-gapPx*(n-1);
+
+const txt=(x,y,t,size=16,color='#111',extra='')=>`<text x="${x}" y="${y}" text-anchor="middle" fill="${color}" font-size="${size}" font-family="sans-serif" ${extra}>${t}</text>`;
+
+const line=(x,y,u,v)=>`<path d="M${x} ${y}L${u} ${v}" stroke="#333" stroke-width="1.3" fill="none"/>`;
+
+const rect=(x,y,w,h,fill,stroke='none',sw=.7)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+
+let a=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${viewW} ${viewH}" style="min-width:${Math.max(0,n*43)}px" role="img" aria-label="鏡割付正面図"><defs>
+
+<linearGradient id="mirror" x1="0%" y1="0%" x2="100%" y2="100%">
+<stop offset="0%" stop-color="#b5cbd7"/>
+<stop offset="42%" stop-color="#e8f1f5"/>
+<stop offset="65%" stop-color="#d2e2e9"/>
+<stop offset="100%" stop-color="#9db8c8"/>
+</linearGradient>
+
+<linearGradient id="stH" x1="0%" y1="0%" x2="0%" y2="100%">
+<stop offset="0%" stop-color="#a4a9ad"/>
+<stop offset="35%" stop-color="#e0e3e5"/>
+<stop offset="70%" stop-color="#c3c8cb"/>
+<stop offset="100%" stop-color="#8f969b"/>
+</linearGradient>
+
+<linearGradient id="stV" x1="0%" y1="0%" x2="100%" y2="0%">
+<stop offset="0%" stop-color="#92999d"/>
+<stop offset="40%" stop-color="#e7eaec"/>
+<stop offset="100%" stop-color="#a2a7ac"/>
+</linearGradient>
+
+</defs>
+<rect width="100%" height="100%" fill="white"/>`;
+
+a+=line(X,Y-4,X,25)+line(X+W,Y-4,X+W,25)+line(X,40,X+W,40)+line(X-5,45,X+5,35)+line(X+W-5,45,X+W+5,35)+txt(X+W/2,30,`W${fmt(w)}`,26,'#17212a','font-weight="bold"');
+
+const dx=X+W+21;
+
+a+=line(X+W+4,Y,dx+9,Y)+line(X+W+4,Y+H,dx+9,Y+H)+line(dx,Y,dx,Y+H)+line(dx-5,Y+5,dx+5,Y-5)+line(dx-5,Y+H+5,dx+5,Y+H-5)+txt(dx+24,Y+H/2,`H${fmt(h)}`,23,'#17212a',`font-weight="bold" transform="rotate(-90 ${dx+24} ${Y+H/2})"`);
+
+a+=rect(X,Y,W,H,'#fff');
+
+let x=X+L;
+const top=Y+T,bot=Y+H-B;
+
+for(const row of rows){
+
+const ww=mirrorW*row.vis/visSum,
+cx=x+ww/2,
+cy=(top+bot)/2,
+fs=Math.min(26,ww/Math.max(2.6,String(row.i).length+1),(bot-top)/3.5),
+ws=Math.min(17,ww/(row.kg.toFixed(1).length+2)*1.45),
+ds=Math.min(20,ww/(fmt(row.cut).length+1)*1.55);
+
+a+=rect(x,top,ww,insideH,'url(#mirror)','#778e9e');
+
+if(ww>26&&insideH>35)
+a+=`<path d="M${x+10} ${top+30}l16 -23 M${x+19} ${top+30}l16 -23" stroke="white" stroke-width="2.5" opacity=".85"/>`;
+
+a+=txt(cx,cy-2,row.i<=20?String.fromCharCode(0x2460+row.i-1):String(row.i),fs,'#294254','font-weight="bold"');
+
+a+=txt(cx,cy+Math.min(24,insideH/3),`${row.kg.toFixed(1)}kg`,ws,'#294254');
+
+a+=txt(cx,Y+H+29,`W${fmt(row.cut)}`,ds,blue,'font-weight="bold"');
+
+x+=ww+gapPx
+}
+
+if(T)a+=rect(X,Y,W,T,'url(#stH)','#737c82',.65);
+if(B)a+=rect(X,Y+H-B,W,B,'url(#stH)','#737c82',.65);
+if(L)a+=rect(X,Y+T,L,insideH,'url(#stV)','#737c82',.65);
+if(R)a+=rect(X+W-R,Y+T,R,insideH,'url(#stV)','#737c82',.65);
+
+if(T)a+=`<path d="M${X} ${Y+1.4}h${W}" stroke="white" stroke-width=".8" opacity=".8"/>`;
+
+if(B)a+=`<path d="M${X} ${Y+H-B+1.4}h${W}" stroke="white" stroke-width=".8" opacity=".8"/>`;
+
+const ly=Y+H+60;
+
+if(L||R||T||B)
+a+=rect(X,ly,30,12,'url(#stH)','#82898d')+txt(X+38,ly+11,'SUS 13S',15,'#465663','style="text-anchor:start"');
+
+a+=rect(X+W-135,ly,24,12,'url(#mirror)','#778e9e')+txt(X+W-103,ly+11,`鏡 MR${thickness}`,15,'#465663','style="text-anchor:start"');
+
+a+='</svg>';
+
+$('drawing').innerHTML=`<p style="font-weight:bold">MR${thickness} ／ ${n}枚 ／ 目地 ${fmt(g)}mm</p>`+a;
+}
+
+function clearPDF(){
+pdfVersion++;
+pdfFile=null;
+if(pdfURL){
+URL.revokeObjectURL(pdfURL);
+pdfURL=null;
+}
+$('openPDF').removeAttribute('href');
+$('openPDF').hidden=true;
+$('sharePDF').hidden=true;
+$('savePDF').hidden=true;
+$('pdfStatus').textContent='';
+}
+
+function jpegBytes(canvas){
+return Uint8Array.from(atob(canvas.toDataURL('image/jpeg',.92).split(',')[1]),c=>c.charCodeAt(0))
+}
+
+function makePDFBytes(images){
+
+const enc=new TextEncoder(),parts=[],offsets=[0];
+let len=0;
+
+const put=v=>{
+const b=typeof v==='string'?enc.encode(v):v;
+parts.push(b);
+len+=b.length
+};
+
+const obj=(id,body)=>{
+offsets[id]=len;
+put(`${id} 0 obj\n`);
+body();
+put('\nendobj\n')
+};
+
+put('%PDF-1.4\n');
+
+obj(1,()=>put('<< /Type /Catalog /Pages 2 0 R >>'));
+
+obj(2,()=>put(`<< /Type /Pages /Count ${images.length} /Kids [${images.map((_,i)=>`${3+i*3} 0 R`).join(' ')}] >>`));
+
+images.forEach((im,i)=>{
+
+const p=3+i*3,
+content='q\n841.89 0 0 595.28 0 0 cm\n/Im0 Do\nQ\n';
+
+obj(p,()=>put(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 841.89 595.28] /Resources << /XObject << /Im0 ${p+2} 0 R >> >> /Contents ${p+1} 0 R >>`));
+
+obj(p+1,()=>put(`<< /Length ${enc.encode(content).length} >>\nstream\n${content}endstream`));
+
+obj(p+2,()=>{
+put(`<< /Type /XObject /Subtype /Image /Width 1600 /Height 1131 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${im.length} >>\nstream\n`);
+put(im);
+put('\nendstream')
+})
+});
+
+const xref=len;
+put(`xref\n0 ${offsets.length}\n0000000000 65535 f \n`);
+
+for(let i=1;i<offsets.length;i++)
+put(`${String(offsets[i]).padStart(10,'0')} 00000 n \n`);
+
+put(`trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+
+return new Blob(parts,{type:'application/pdf'})
+}
+
+async function exportPDF(p){
+
+const svg=$('drawing').querySelector('svg').cloneNode(true);
+const vb=svg.viewBox.baseVal;
+
+svg.setAttribute('width',vb.width);
+svg.setAttribute('height',vb.height);
+svg.removeAttribute('style');
+
+const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml;charset=utf-8'}));
+const im=new Image();
+
+try{
+
+await new Promise((resolve,reject)=>{
+im.onload=resolve;
+im.onerror=reject;
+im.src=url
+});
+
+const pages=[];
+let index=0;
+
+do{
+
+const c=document.createElement('canvas');
+c.width=1600;
+c.height=1131;
+
+const ctx=c.getContext('2d');
+
+ctx.fillStyle='#fff';
+ctx.fillRect(0,0,1600,1131);
+
+const text=(t,x,y,size=25,color='#172334',bold=false,align='left')=>{
+ctx.fillStyle=color;
+ctx.font=`${bold?'bold ':''}${size}px sans-serif`;
+ctx.textAlign=align;
+ctx.fillText(t,x,y)
+};
+
+text('鏡割付・製作寸法',64,70,42,'#172334',true);
+
+text(`W${fmt(p.w)} × H${fmt(p.h)} mm  ／ MR${p.thickness} ／ ${p.n}枚 ／ 目地 ${fmt(p.g)}mm`,64,117,27);
+
+text(`${p.frame==='four'?'四方金物':p.frame==='tb'?'上下のみ':'金物なし（鏡のみ）'} ／ ${p.mode==='cut'?'製作寸法均等':'見え掛かり均等'}　総重量 ${p.total.toFixed(1)}kg`,64,153,25);
+
+let y=190;
+
+if(index===0){
+const scale=Math.min(1472/im.naturalWidth,390/im.naturalHeight);
+const iw=im.naturalWidth*scale,ih=im.naturalHeight*scale;
+ctx.drawImage(im,(1600-iw)/2,y,iw,ih);
+y+=ih+40;
+}
+
+text('製作寸法一覧（mm）',64,y,30,'#172334',true);
+y+=19;
+
+ctx.fillStyle='#e6edf2';
+ctx.fillRect(64,y,1472,44);
+y+=31;
+
+const cols=[100,460,820,1170,1480];
+
+['No.','W','H','見えW※','重量 kg'].forEach((t,i)=>text(t,cols[i],y,25,'#172334',true,i?'right':'left'));
+
+y+=40;
+
+while(index<p.rows.length&&y<=1000){
+
+const a=p.rows[index++];
+
+const vals=[String(a.i),fmt(a.cut),fmt(p.mh),fmt(a.vis),a.kg.toFixed(1)];
+
+vals.forEach((t,i)=>text(t,cols[i],y,25,i===1||i===2?'#125bc4':'#172334',i===1||i===2,i?'right':'left'));
+
+ctx.strokeStyle='#d4d9df';
+ctx.beginPath();
+ctx.moveTo(64,y+12);
+ctx.lineTo(1536,y+12);
+ctx.stroke();
+
+y+=38;
+}
+
+text(`幅の切り捨て余り ${fmt(p.rem)}mm ／ 高さ ${fmt(p.rawH-p.mh)}mm　※見えWは理論値・発注前要確認`,64,1075,21);
+
+text(`${pages.length+1}`,1536,1075,21,'#172334',false,'right');
+
+pages.push(jpegBytes(c));
+
+}while(index<p.rows.length);
+
+return makePDFBytes(pages)
+
+}finally{
+URL.revokeObjectURL(url)
+}
+}
+
+function canSharePDF(){
+try{
+return !!(pdfFile&&navigator.share&&(!navigator.canShare||navigator.canShare({files:[pdfFile]})))
+}catch(e){
+return false
+}
+}
+
+$('makePDF').onclick=async()=>{
+
+calc();
+if(!report)return;
+
+const p=report,ver=pdfVersion;
+
+$('makePDF').disabled=true;
+$('pdfStatus').textContent='PDFを作成中…';
+
+try{
+
+const blob=await exportPDF(p);
+if(ver!==pdfVersion)return;
+
+pdfFile=new File([blob],`mirror_W${fmt(p.w)}_H${fmt(p.h)}.pdf`,{type:'application/pdf'});
+
+pdfURL=URL.createObjectURL(pdfFile);
+
+$('openPDF').href=pdfURL;
+$('openPDF').hidden=false;
+$('sharePDF').hidden=false;
+$('savePDF').hidden=false;
+
+$('pdfStatus').textContent='PDF作成完了。「PDFを共有」を押してください。LINEが表示されない場合は「PDFを開く」または「PDFをファイルに保存」から、iPhoneのファイルアプリで共有してください。'
+
+}catch(e){
+
+$('pdfStatus').textContent='PDF作成に失敗しました。Safariで開き直すか、「印刷・PDF保存（予備）」をお試しください。';
+
+}finally{
+
+$('makePDF').disabled=false
+}
+};
+
+$('sharePDF').onclick=async()=>{
+
+if(!pdfFile)return;
+
+if(!canSharePDF()){
+
+$('pdfStatus').textContent='この画面では直接ファイル共有できません。「PDFを開く」または「PDFをファイルに保存」を使い、ファイルアプリで長押し→共有→LINEを選択してください。';
+
+return;
+}
+
+try{
+
+await navigator.share({files:[pdfFile]})
+
+}catch(e){
+
+if(e.name!=='AbortError')
+$('pdfStatus').textContent='直接共有できませんでした。「PDFを開く」または「PDFをファイルに保存」をお試しください。'
+}
+};
+
+$('savePDF').onclick=()=>{
+
+if(!pdfFile||!pdfURL)return;
+
+const a=document.createElement('a');
+
+a.href=pdfURL;
+a.download=pdfFile.name;
+
+document.body.appendChild(a);
+a.click();
+a.remove();
+
+$('pdfStatus').textContent='保存先（ダウンロード／ファイル）を確認し、PDFを長押しして共有してください。保存できない場合はSafariで開いてお試しください。'
+};
+
+$('printPDF').onclick=()=>{
+
+calc();
+if(!report)return;
+
+const d=document.querySelector('.sheetdetails');
+if(d)d.open=true;
+
+try{
+window.print()
+}catch(e){
+$('pdfStatus').textContent='印刷画面が開かない場合はSafariでアプリを開いてください。'
+}
+};
+
+function refreshChoices(){
+
+document.querySelectorAll('.choices').forEach(group=>{
+
+const value=$(group.dataset.target).value;
+
+group.querySelectorAll('button').forEach(button=>
+button.setAttribute('aria-pressed',String(button.dataset.value===value)))
+
+})
+}
+
+document.querySelectorAll('.choices').forEach(group=>
+group.querySelectorAll('button').forEach(button=>
+button.addEventListener('click',()=>{
+
+$(group.dataset.target).value=button.dataset.value;
+
+refreshChoices();
+sync();
+calc()
+
+})));
+
+for(const [id,delta] of [['minus',-1],['plus',1]])
+
+$(id).onclick=()=>{
+
+$('n').value=Math.max(1,Math.min(100,(Math.floor(num('n'))||1)+delta));
+
+calc()
+};
+
+document.querySelector('.card').addEventListener('input',e=>{
+if(e.target.matches('input[type=number],select'))calc()
+});
+
+document.querySelector('.card').addEventListener('change',e=>{
+if(e.target.matches('select'))calc()
+});
+
+refreshChoices();
+sync();
+calc();
+
+</script>
+</body>
+</html>
