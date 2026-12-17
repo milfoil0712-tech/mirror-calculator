@@ -12,6 +12,20 @@
 #drawing svg{min-width:0}.cutgroup{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;border-bottom:1px solid #ddd;padding:12px 0}.cutgroup strong{font-size:clamp(19px,5vw,28px);color:#125bc4}.cutgroup b{font-size:21px}.summary{display:flex;gap:16px;flex-wrap:wrap;margin:12px 0}.summary b{font-size:20px}#sharePDF{background:#16804b}button[hidden]{display:none}#result td:nth-child(2),#result td:nth-child(3){font-weight:bold;color:#125bc4}.tablewrap{overflow:auto}
 .pdfopen{display:block;text-align:center;background:#52677b;color:white;padding:15px;border-radius:8px;text-decoration:none;margin-top:10px;font-size:17px}.pdfopen[hidden]{display:none}@media print{@page{size:A4 landscape;margin:10mm}body{background:white;padding:0}main{max-width:none}main>h1,main>.card:first-of-type,button,.pdfopen,#pdfStatus{display:none!important}.card{padding:0;margin:0 0 8px;box-shadow:none}#drawing{overflow:visible}#drawing svg{width:100%;min-width:0!important;max-height:95mm}table{font-size:11px}td,th{padding:3px}tr{break-inside:avoid}thead{display:table-header-group}.cutgroup{padding:4px 0}.summary{margin:4px 0}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 .settings label{font-size:14px;color:#485565;margin-top:12px}.choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.choices.two{grid-template-columns:repeat(2,minmax(0,1fr))}.choices.six{grid-template-columns:repeat(6,minmax(0,1fr))}.choices button,.countrow button{margin:0;padding:10px 3px;font-size:14px;background:#fff;border:1px solid #b9c4ce;color:#172334;border-radius:7px;font-weight:600}.choices button[aria-pressed="true"]{background:#172334;color:#fff;border-color:#172334}.countrow{display:grid;grid-template-columns:1fr 38px 68px 38px;align-items:center;gap:7px;margin:12px 0}.countrow label{margin:0;color:#172334}.countrow input{text-align:center;padding:8px 0}.countrow button{font-size:20px;line-height:1}.settings input[type=number]{min-width:0}#drawing{margin-top:18px;padding-top:8px;border-top:1px solid #e0e5eb}#drawing p{font-size:12px;margin:0 0 3px}#detail{margin:8px 0 18px}#detail summary{cursor:pointer;text-align:center;font-size:15px;font-weight:bold;padding:10px;border:1px solid #b9c4ce;border-radius:8px;list-style:none}#detail summary::after{content:' ▾'}#detail[open] summary::after{content:' ▴'}#detail summary::-webkit-details-marker{display:none}.cutgroup{display:block;text-align:center;padding:12px 0}.cutgroup strong{display:block;color:#125bc4;font-size:clamp(21px,6vw,30px)}.cutgroup b{display:block;margin-top:4px;font-size:23px}.cutgroup small{display:block;color:#586575}.totalcount{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #ddd;font-weight:bold}.totalcount b{font-size:34px;color:#125bc4;line-height:1.1}.totalcount b span{font-size:20px}.summary{justify-content:space-between}.pdfcontrols{margin-top:12px}.sheetdetails summary{cursor:pointer;color:#485565;font-weight:bold;font-size:14px;padding:9px 0}@media print{main>.card:first-of-type{display:block!important}.settings,.pdfcontrols{display:none!important}.sheetdetails{display:block!important}.sheetdetails>.tablewrap{display:block!important}}
+/* 追加：最下部の金物手配図のみ */
+#metalOrder{margin-top:22px;padding-top:12px;border-top:1px solid #e0e5eb}
+#metalOrder h2{margin:4px 0 8px}
+#metalOrder h3{font-size:16px;margin:16px 0 5px}
+#metalOrder p{margin:4px 0 10px}
+#metalOrder svg{min-width:0;width:100%;max-width:480px;height:auto;margin:0 auto}
+#metalOrder .metal-figure{border:1px solid #e0e5eb;border-radius:8px;margin:8px 0;padding:4px;break-inside:avoid}
+#metalOrder td:nth-child(2){font-weight:bold;color:#125bc4}
+#metalOrder td:nth-child(3){font-weight:bold}
+@media print{#metalOrder{break-before:page}#metalOrder svg{max-width:125mm}}
+/* 追加：最上部の採寸入力欄のみ、スマホでタップしやすくする */
+#w,#h,#n{font-size:25px;font-weight:700;font-variant-numeric:tabular-nums;min-width:0;min-height:54px;text-align:center}
+#w:focus,#h:focus,#n:focus{border-color:#125bc4;outline:2px solid #b8d9ff;outline-offset:0}
+#minus,#plus{min-height:46px}
 </style>
 </head>
 <body>
@@ -24,18 +38,18 @@
 <div class="grid">
 <div>
 <label for="w">W 金物外々</label>
-<input id="w" type="number" inputmode="decimal" min="0" step="any" value="8000">
+<input id="w" class="quick-measure" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off" value="8000">
 </div>
 <div>
 <label for="h">H 金物外々</label>
-<input id="h" type="number" inputmode="decimal" min="0" step="any" value="1800">
+<input id="h" class="quick-measure" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off" value="1800">
 </div>
 </div>
 
 <div class="countrow">
 <label for="n">鏡の枚数</label>
 <button type="button" id="minus" aria-label="枚数を減らす">−</button>
-<input id="n" type="number" inputmode="numeric" min="1" max="100" value="7">
+<input id="n" class="quick-measure" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off" value="7">
 <button type="button" id="plus" aria-label="枚数を増やす">＋</button>
 </div>
 
@@ -94,6 +108,7 @@
 <button id="printPDF">印刷・PDF保存（予備）</button>
 <p id="pdfStatus" class="muted" aria-live="polite"></p>
 </div>
+<section id="metalOrder" aria-live="polite" hidden></section>
 </div>
 </main>
 
@@ -112,7 +127,9 @@ $('sides').innerHTML=sides.map(([s,name])=>`
 </div>`).join('');
 
 function num(id){
-return $(id).value.trim()===''?NaN:Number($(id).value)
+const value=$(id).value.trim();
+if(['w','h','n'].includes(id)&&!/^\d+(?:\.\d*)?$|^\.\d+$/.test(value))return NaN;
+return value===''?NaN:Number(value)
 }
 
 function fmt(x){
@@ -140,6 +157,8 @@ k[s]=$('k'+s).disabled?0:num('k'+s)
 
 const r=$('result'),d=$('drawing');
 d.innerHTML='';
+$('metalOrder').innerHTML='';
+$('metalOrder').hidden=true;
 report=null;
 clearPDF();
 
@@ -185,7 +204,8 @@ $('makePDF').disabled=false;
 $('printPDF').disabled=false;
 
 renderResult(report);
-draw(w,h,n,g,f,rows,mh,thickness,total)
+draw(w,h,n,g,f,rows,mh,thickness,total);
+renderMetalOrder(report)
 }
 
 let report=null,pdfFile=null,pdfVersion=0,pdfURL=null;
@@ -350,16 +370,173 @@ if(T)a+=`<path d="M${X} ${Y+1.4}h${W}" stroke="white" stroke-width=".8" opacity=
 
 if(B)a+=`<path d="M${X} ${Y+H-B+1.4}h${W}" stroke="white" stroke-width=".8" opacity=".8"/>`;
 
+// 最下部の手配寸法と同じ金物割付を、正面図の帯だけに赤く表示。
+const jointPlan=metalOrderPlan({w,h,frame:$('frame').value});
+const mark=(x,y,u,v,tip='')=>`<path d="M${x} ${y}L${u} ${v}" stroke="#fff" stroke-width="4" fill="none"/><path class="metal-joint" d="M${x} ${y}L${u} ${v}" stroke="#c12626" stroke-width="2.8" fill="none"/>${tip}`;
+let hasJoint=false,at=0;
+for(const length of jointPlan.across.slice(0,-1)){
+at+=length;
+const px=X+W*at/w;
+if(T){a+=mark(px,Y,px,Y+T,`<path d="M${px-5} ${Y-8}H${px+5}L${px} ${Y-1}Z" fill="#c12626"/>`);hasJoint=true}
+if(B){a+=mark(px,Y+H-B,px,Y+H,`<path d="M${px-5} ${Y+H+8}H${px+5}L${px} ${Y+H+1}Z" fill="#c12626"/>`);hasJoint=true}
+}
+at=0;
+for(const length of jointPlan.upright.slice(0,-1)){
+at+=length;
+const py=Y+H*at/h;
+if(L){a+=mark(X,py,X+L,py,`<path d="M${X-8} ${py-5}V${py+5}L${X-1} ${py}Z" fill="#c12626"/>`);hasJoint=true}
+if(R){a+=mark(X+W-R,py,X+W,py,`<path d="M${X+W+8} ${py-5}V${py+5}L${X+W+1} ${py}Z" fill="#c12626"/>`);hasJoint=true}
+}
 const ly=Y+H+60;
 
 if(L||R||T||B)
 a+=rect(X,ly,30,12,'url(#stH)','#82898d')+txt(X+38,ly+11,'SUS 13S',15,'#465663','style="text-anchor:start"');
+if(hasJoint)
+a+=`<path d="M${X+W/2-60} ${ly}v12" stroke="#c12626" stroke-width="3"/>`+txt(X+W/2-48,ly+11,'金物ジョイント',15,'#c12626','font-weight="bold" style="text-anchor:start"');
 
 a+=rect(X+W-135,ly,24,12,'url(#mirror)','#778e9e')+txt(X+W-103,ly+11,`鏡 MR${thickness}`,15,'#465663','style="text-anchor:start"');
 
 a+='</svg>';
 
 $('drawing').innerHTML=`<p style="font-weight:bold">MR${thickness} ／ ${n}枚 ／ 目地 ${fmt(g)}mm</p>`+a;
+}
+
+// 金物手配専用：鏡の製作寸法・正面図とは独立。
+function stockCuts(length){
+length=Number(length.toFixed(4));
+const count=Math.ceil(length/4000);
+if(!Number.isSafeInteger(count)||count<1||count>1000)return [];
+const base=Math.floor(length/count);
+let remainder=Number((length-base*count).toFixed(4));
+const cuts=Array(count).fill(base);
+const center=(count-1)/2;
+// 割り切れない分は中心の部材に集める。4mを超える場合だけ隣へ配分。
+// 偶数分割では中心の2本へ振り分ける。
+for(let d=count%2===0?.5:0;remainder>0&&d<=center;d++){
+const left=center-d,right=center+d,room=4000-base;
+if(left===right){
+const add=Math.min(remainder,room);
+cuts[left]=Number((base+add).toFixed(4));
+remainder=Number((remainder-add).toFixed(4))
+}else{
+const add=Math.min(remainder,room*2);
+let a=Math.min(room,Math.floor(add/2)),b=Math.min(room,Number((add-a).toFixed(4)));
+a=Number((add-b).toFixed(4));
+cuts[left]=Number((base+a).toFixed(4));
+cuts[right]=Number((base+b).toFixed(4));
+remainder=Number((remainder-add).toFixed(4))
+}
+}
+return cuts
+}
+
+function metalOrderPlan(p){
+const four=p.frame==='four';
+if(p.frame==='none')return {four:false,across:[],upright:[]};
+return {four,across:stockCuts(p.w),upright:four?stockCuts(p.h):[]}
+}
+
+const metalText=(x,y,t,size=14,color='#172334',anchor='middle',extra='')=>`<text x="${x}" y="${y}" font-size="${size}" font-family="sans-serif" font-weight="bold" text-anchor="${anchor}" fill="${color}" ${extra}>${t}</text>`;
+const metalLine=(x,y,u,v,color='#465663',width=1)=>`<path d="M${x} ${y}L${u} ${v}" fill="none" stroke="${color}" stroke-width="${width}"/>`;
+const metalPoly=points=>`<polygon points="${points.map(pt=>pt.join(',')).join(' ')}" fill="#c3c8cb" stroke="#737c82" stroke-width="1"/>`;
+const metalSvg=(label,content,height)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 ${height}" role="img" aria-label="${label}"><rect width="360" height="${height}" fill="white"/>${content}</svg>`;
+
+function metalOverview(p,plan){
+const w=256,h=Math.max(80,Math.min(165,w*p.h/p.w)),x=30,y=46,b=9,rx=x+w,by=y+h;
+let c=metalText(x+w/2,16,'W'+fmt(p.w),16,'#125bc4')+
+metalLine(x,29,rx,29)+metalLine(x,23,x,y-4)+metalLine(rx,23,rx,y-4)+
+metalLine(rx+17,y,rx+17,by)+metalLine(rx+10,y,rx+23,y)+metalLine(rx+10,by,rx+23,by)+metalText(rx+38,y+h/2,'H'+fmt(p.h),16,'#125bc4','middle',`transform="rotate(-90 ${rx+38} ${y+h/2})"`);
+if(plan.four){
+c+=metalPoly([[x,y],[rx,y],[rx-b,y+b],[x+b,y+b]])+
+metalPoly([[x,by],[rx,by],[rx-b,by-b],[x+b,by-b]])+
+metalPoly([[x,y],[x+b,y+b],[x+b,by-b],[x,by]])+
+metalPoly([[rx,y],[rx-b,y+b],[rx-b,by-b],[rx,by]]);
+}else{
+c+=metalPoly([[x,y],[rx,y],[rx,y+b],[x,y+b]])+
+metalPoly([[x,by-b],[rx,by-b],[rx,by],[x,by]]);
+}
+let at=0;
+for(const length of plan.across.slice(0,-1)){
+at+=length;
+const px=x+w*at/p.w;
+c+=metalLine(px,y,px,y+b,'#c12626',2.2)+metalLine(px,by-b,px,by,'#c12626',2.2);
+}
+at=0;
+for(const length of plan.upright.slice(0,-1)){
+at+=length;
+const py=y+h*at/p.h;
+c+=metalLine(x,py,x+b,py,'#c12626',2.2)+metalLine(rx-b,py,rx,py,'#c12626',2.2);
+}
+c+=metalText(x+w/2,y+h/2+5,plan.four?'四隅45°留め切り':'上下金物',15,'#465663');
+if(plan.across.length>1||plan.upright.length>1)c+=metalLine(75,by+20,75,by+33,'#c12626',2.3)+metalText(84,by+30,'赤線＝金物ジョイント',12,'#c12626','start');
+return metalSvg('金物の組立手配図',c,by+42)
+}
+
+function stripDrawings(cuts,label,four){
+if(!cuts.length)return [];
+const pictures=[];
+for(let start=0;start<cuts.length;start+=4){
+const part=cuts.slice(start,start+4),sum=part.reduce((a,b)=>a+b,0);
+const x=22,w=316,y=60,h=14;
+let c=metalText(180,18,label+'　片側 '+cuts.length+'本',15);
+let px=x;
+for(let j=0;j<part.length;j++){
+const i=start+j,length=part[j],ww=w*length/sum;
+const left45=four&&i===0,right45=four&&i===cuts.length-1;
+const bevel=Math.min(h,ww*.22);
+c+=metalText(px+ww/2,43,fmt(length),Math.min(16,ww/Math.max(4,fmt(length).length)*1.65),'#125bc4');
+c+=metalPoly([[px,y],[px+ww,y],[px+ww-(right45?bevel:0),y+h],[px+(left45?bevel:0),y+h]]);
+px+=ww;
+}
+px=x;
+for(let j=0;j<part.length-1;j++){
+px+=w*part[j]/sum;c+=metalLine(px,y,px,y+h,'#c12626',2.2)
+}
+if(start>0)c+=metalLine(x,y,x,y+h,'#c12626',2.2);
+if(start+part.length<cuts.length)c+=metalLine(x+w,y,x+w,y+h,'#c12626',2.2);
+c+=metalText(180,96,'各位置の金物を2本ずつ手配',12,'#465663');
+if(cuts.length>4)c+=metalText(180,113,`${start+1}〜${start+part.length}本目`,11,'#465663');
+pictures.push(metalSvg(label+'の手配寸法',c,cuts.length>4?120:104))
+}
+return pictures
+}
+
+function groupMetalCuts(p,plan){
+const groups=new Map();
+const add=(cuts,axis)=>{
+cuts.forEach((length,i)=>{
+const left=plan.four&&i===0,right=plan.four&&i===cuts.length-1;
+const shape=left&&right?'両端45°':left||right?'片端45°':'両端直角';
+const key=axis+'|'+fmt(length)+'|'+shape;
+if(!groups.has(key))groups.set(key,{axis,length,shape,qty:0});
+groups.get(key).qty+=2;
+})
+};
+add(plan.across,'上下');add(plan.upright,'左右');
+return [...groups.values()]
+}
+
+function renderMetalOrder(p){
+const box=$('metalOrder');
+box.hidden=false;
+if(p.frame==='none'){
+box.innerHTML='<h2>金物手配図（mm）</h2><p class="muted">金物なし（手配不要）</p>';return
+}
+const plan=metalOrderPlan(p);
+if(!plan.across.length||(plan.four&&!plan.upright.length)){
+box.innerHTML='<h2>金物手配図（mm）</h2><p class="muted">金物寸法を確認してください。</p>';return
+}
+const rows=groupMetalCuts(p,plan);
+box.innerHTML=`<h2>金物手配図（mm）</h2>
+<p class="muted">SUS 13S ／ 定尺4,000mm ／ ${plan.four?'45°は外々の長寸':'両端直角'} </p>
+<div class="metal-figure">${metalOverview(p,plan)}</div>
+${stripDrawings(plan.across,'上・下（左から）',plan.four).map(svg=>`<div class="metal-figure">${svg}</div>`).join('')}
+${stripDrawings(plan.upright,'左・右（上から）',plan.four).map(svg=>`<div class="metal-figure">${svg}</div>`).join('')}
+<h3>手配寸法</h3>
+<table><thead><tr><th>位置</th><th>長さ</th><th>本数</th><th>カット</th></tr></thead><tbody>
+${rows.map(a=>`<tr><td>${a.axis}</td><td>${fmt(a.length)}</td><td>${a.qty}本</td><td>${a.shape}</td></tr>`).join('')}
+</tbody></table>
+<p class="muted">合計 ${rows.reduce((sum,a)=>sum+a.qty,0)}本 ／ 鏡の目地は無視して均等割。端数は中央側に配分。</p>`
 }
 
 function clearPDF(){
@@ -662,8 +839,33 @@ $('n').value=Math.max(1,Math.min(100,(Math.floor(num('n'))||1)+delta));
 calc()
 };
 
+// タップで既存の数字を全選択。数字キーボードでそのまま上書きできる。
+const quickFields=['w','h','n'];
+for(let i=0;i<quickFields.length;i++){
+const el=$(quickFields[i]);
+let firstTap=false;
+el.addEventListener('focus',()=>{
+firstTap=true;el.select()
+});
+el.addEventListener('click',()=>{
+if(firstTap){el.select();firstTap=false}
+});
+el.addEventListener('input',()=>{
+firstTap=false;
+// 全角数字、小数点、桁区切りの貼り付けにも対応。
+const value=el.value.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/．/g,'.').replace(/[,，]/g,'');
+if(value!==el.value)el.value=value
+});
+el.addEventListener('blur',()=>{firstTap=false});
+el.addEventListener('keydown',e=>{
+if(e.key==='Enter'){
+e.preventDefault();
+if(i+1<quickFields.length)$(quickFields[i+1]).focus();else el.blur()
+}
+})
+}
 document.querySelector('.card').addEventListener('input',e=>{
-if(e.target.matches('input[type=number],select'))calc()
+if(e.target.matches('input[type=number],input.quick-measure,select'))calc()
 });
 
 document.querySelector('.card').addEventListener('change',e=>{
