@@ -1,4 +1,4 @@
-
+　
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -360,47 +360,19 @@ a+=txt(cx,Y+H+29,`W${fmt(row.cut)}`,ds,blue,'font-weight="bold"');
 x+=ww+gapPx
 }
 
-const four=$('frame').value==='four';
-const poly=(points,fill)=>`<polygon points="${points.map(p=>p.join(',')).join(' ')}" fill="${fill}" stroke="#737c82" stroke-width=".65"/>`;
-if(four){
-if(T)a+=poly([[X,Y],[X+W,Y],[X+W-R,Y+T],[X+L,Y+T]],'url(#stH)');
-if(B)a+=poly([[X,Y+H],[X+W,Y+H],[X+W-R,Y+H-B],[X+L,Y+H-B]],'url(#stH)');
-if(L)a+=poly([[X,Y],[X+L,Y+T],[X+L,Y+H-B],[X,Y+H]],'url(#stV)');
-if(R)a+=poly([[X+W,Y],[X+W-R,Y+T],[X+W-R,Y+H-B],[X+W,Y+H]],'url(#stV)');
-}else{
 if(T)a+=rect(X,Y,W,T,'url(#stH)','#737c82',.65);
 if(B)a+=rect(X,Y+H-B,W,B,'url(#stH)','#737c82',.65);
 if(L)a+=rect(X,Y+T,L,insideH,'url(#stV)','#737c82',.65);
 if(R)a+=rect(X+W-R,Y+T,R,insideH,'url(#stV)','#737c82',.65);
-}
 
 if(T)a+=`<path d="M${X} ${Y+1.4}h${W}" stroke="white" stroke-width=".8" opacity=".8"/>`;
 
 if(B)a+=`<path d="M${X} ${Y+H-B+1.4}h${W}" stroke="white" stroke-width=".8" opacity=".8"/>`;
 
-// 金物のジョイントは金物だけの均等割付で記入する（鏡の目地には合わせない）。
-// 赤線は金物帯の範囲内、三角マークは金物の外側に描く。
-const jointCuts=(T||B)?balancedMetalCuts(w):[];
-let jointX=0;
-for(const cut of jointCuts.slice(0,-1)){
-jointX+=cut;
-const px=X+W*jointX/w;
-if(T)a+=metalJointMark(px,Y,T,'top');
-if(B)a+=metalJointMark(px,Y+H-B,B,'bottom')
-}
-if(four){
-const corner=(x1,y1,x2,y2)=>`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="#465663" stroke-width="1.35" fill="none"/>`;
-if(T&&L)a+=corner(X,Y,X+L,Y+T);
-if(T&&R)a+=corner(X+W,Y,X+W-R,Y+T);
-if(B&&L)a+=corner(X,Y+H,X+L,Y+H-B);
-if(B&&R)a+=corner(X+W,Y+H,X+W-R,Y+H-B)
-}
 const ly=Y+H+60;
 
 if(L||R||T||B)
-a+=rect(X,ly,30,12,'url(#stH)','#82898d')+txt(X+38,ly+11,four?'SUS 13S ／ 四隅45°':'SUS 13S',15,'#465663','style="text-anchor:start"');
-if(jointCuts.length>1)
-a+=metalJointMark(X+W/2-61,ly,12,'plain')+txt(X+W/2-48,ly+11,'金物ジョイント',15,'#c12626','font-weight="bold" style="text-anchor:start"');
+a+=rect(X,ly,30,12,'url(#stH)','#82898d')+txt(X+38,ly+11,'SUS 13S',15,'#465663','style="text-anchor:start"');
 
 a+=rect(X+W-135,ly,24,12,'url(#mirror)','#778e9e')+txt(X+W-103,ly+11,`鏡 MR${thickness}`,15,'#465663','style="text-anchor:start"');
 
@@ -448,29 +420,16 @@ const cuts=Array.from({length:count},(_,i)=>unit+(i>=count-extra?1:0));
 cuts[count-1]=Number((length-cuts.slice(0,-1).reduce((a,b)=>a+b,0)).toFixed(4));
 return cuts
 }
-function metalJointMark(x,y,h,position='plain'){
-const line=`<path d="M${x} ${y}V${y+h}" stroke="#fff" stroke-width="4" fill="none"/><path class="metal-joint" d="M${x} ${y}V${y+h}" stroke="#d12029" stroke-width="2.8" fill="none"/>`;
-let pointer='';
-if(position==='top')pointer=`<path d="M${x-5} ${y-9}H${x+5}L${x} ${y-1}Z" fill="#d12029"/>`;
-if(position==='bottom')pointer=`<path d="M${x-5} ${y+h+9}H${x+5}L${x} ${y+h+1}Z" fill="#d12029"/>`;
-return line+pointer
-}
-function stockShape(x,y,w,h,left45=false,right45=false){
-const bevel=Math.min(h,w*.23);
-return `<polygon points="${x},${y} ${x+w},${y} ${x+w-(right45?bevel:0)},${y+h} ${x+(left45?bevel:0)},${y+h}" fill="#c3c8cb" stroke="#737c82" stroke-width="1"/>`
-}
 function metalPlan(p){
 const horizontal=balancedMetalCuts(p.w);
-// 四方は四隅45°留め切り：縦も横も長辺（外々）寸法で手配する。
-const sideLength=Number(p.h.toFixed(4));
+const sideLength=Number((p.h-p.f.t-p.f.b).toFixed(4));
 return {horizontal,horizontalOK:horizontal.length>0,sideLength,sideOK:p.frame!=='four'||(sideLength>0&&sideLength<=4000)}
 }
 function metalOrderPages(p){
 if(p.frame==='none')return [];
 const plan=metalPlan(p);
-const four=p.frame==='four';
-const items=plan.horizontal.map((length,i)=>({length,label:`上・下 ${i+1}`,qty:2,vertical:false,index:i,left45:four&&i===0,right45:four&&i===plan.horizontal.length-1}));
-if(four&&plan.sideOK)items.push({length:plan.sideLength,label:'左・右',qty:2,vertical:true,left45:true,right45:true});
+const items=plan.horizontal.map((length,i)=>({length,label:`上・下 ${i+1}`,qty:2,vertical:false}));
+if(p.frame==='four'&&plan.sideOK)items.push({length:plan.sideLength,label:'左・右',qty:2,vertical:true});
 const chunks=[];
 for(let i=0;i<items.length;i+=4)chunks.push(items.slice(i,i+4));
 if(!chunks.length)chunks.push([]);
@@ -478,34 +437,13 @@ return chunks.map((chunk,page)=>{
 let content=orderText(180,20,'SUS 13S ／ 4,000mm定尺',16)+
 orderText(180,42,`外々 W${fmt(p.w)} × H${fmt(p.h)}`,13);
 let y=55;
-// 上下共通の連続した組立図。ページ内の部材順と実際のジョイントを対応させる。
-const hs=chunk.filter(item=>!item.vertical);
-if(hs.length){
-const sum=hs.reduce((total,item)=>total+item.length,0);
-const bx=22,bw=316,by=y+44,bh=13;
-content+=orderText(180,y+14,`上・下共通　左から ${hs[0].index+1}〜${hs[hs.length-1].index+1}`,13,'#172334');
-let px=bx;
-for(const item of hs){
-const ww=bw*item.length/sum;
-content+=stockShape(px,by,ww,bh,item.left45,item.right45);
-content+=orderText(px+ww/2,by-8,fmt(item.length),Math.min(13,ww/Math.max(4,String(fmt(item.length)).length)*1.6),'#125bc4');
-px+=ww
-}
-px=bx;
-for(const item of hs.slice(0,-1)){px+=bw*item.length/sum;content+=metalJointMark(px,by,bh,'bottom')}
-if(hs[0].index>0)content+=metalJointMark(bx,by,bh,'bottom');
-if(hs[hs.length-1].index<plan.horizontal.length-1)content+=metalJointMark(bx+bw,by,bh,'bottom');
-content+=orderText(180,by+32,plan.horizontal.length>1?'赤線・赤三角＝金物ジョイント':'ジョイントなし',12,plan.horizontal.length>1?'#c12626':'#465663');
-y=by+49
-}
 for(const item of chunk){
 const width=Math.max(24,Math.min(254,254*item.length/4000));
 const x=180-width/2;
 const dimension=(item.vertical?'H':'W')+fmt(item.length);
-const bevelLabel=item.left45&&item.right45?'　両端45°':item.left45?'　左端45°':item.right45?'　右端45°':'';
-content+=orderText(18,y+14,item.label+bevelLabel,13,'#465663','start')+
+content+=orderText(18,y+14,item.label,13,'#465663','start')+
 orderText(342,y+14,`${item.qty}本`,15,'#172334','end')+
-orderDimH(x,y+38,width,dimension)+stockShape(x,y+49,width,10,item.left45,item.right45);
+orderDimH(x,y+38,width,dimension)+orderRect(x,y+49,width,10,'#c3c8cb','#737c82');
 y+=70
 }
 if(!plan.horizontalOK){
@@ -520,7 +458,7 @@ return orderSVG('金物手配寸法図',content,y+8)
 })
 }
 function metalOrderNote(p){
-return p.frame==='four'?'上下は4,000mm定尺で均等割（鏡の目地は無視）。四隅は45°留め切り・外々長寸。途中のジョイントは直角切りです。':'上下は4,000mm定尺で均等割（鏡の目地は無視）。ジョイント・端部は直角切りです。'
+return p.frame==='four'?'上下は4,000mm定尺の最少本数で均等割。左右は上下の間に納める場合の寸法です。鏡の目地との位置・納まりは発注前に確認してください。':'上下は4,000mm定尺の最少本数で均等割。鏡の目地との位置は発注前に確認してください。'
 }
 function renderOrderDrawings(p){
 return `<section class="order-drawings">
@@ -735,8 +673,8 @@ if(p.frame==='none')ot('金物なし（手配不要）',64,235,27);
 else{
 await paintOrder(metalPages[0],64,190,700,735);
 ot('上下は4,000mm定尺の最少本数で均等割。',64,953,20);
-if(p.frame==='four')ot('四隅45°留め切り・外々長寸。',64,980,20);
-ot('赤線＝金物ジョイント（鏡の目地は無視）。',64,1007,20)
+if(p.frame==='four')ot('左右は上下の間に納める寸法です。',64,980,20);
+ot('鏡の目地位置・納まりは発注前に確認。',64,1007,20)
 }
 const orderGroups=groupRows(p.rows);
 const blockH=Math.min(380,Math.floor(860/orderGroups.length));
@@ -748,7 +686,7 @@ for(let i=1;i<metalPages.length;i++){
 octx.fillStyle='white';octx.fillRect(0,0,1600,1131);
 ot('金物手配寸法図（続き／mm）',64,70,42,'#172334',true);
 await paintOrder(metalPages[i],64,130,1472,880);
-ot('上下は4,000mm定尺の最少本数で均等割。赤線＝金物ジョイント（鏡の目地は無視）。',64,1075,22);
+ot('上下は4,000mm定尺の最少本数で均等割。鏡の目地位置・納まりは発注前に確認。',64,1075,22);
 pages.push(jpegBytes(oc))
 }
 return makePDFBytes(pages)
