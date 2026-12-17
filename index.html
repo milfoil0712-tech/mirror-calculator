@@ -30,7 +30,7 @@
 </head>
 <body>
 <main>
-<h1>鏡割付計算 <small>Ver.2.5.0</small></h1>
+<h1>鏡割付計算 <small>Ver.2.5.1</small></h1>
 
 <div class="card">
 <h2>鏡割付正面図</h2>
@@ -100,6 +100,7 @@
 
 <div id="result" aria-live="polite"></div>
 
+<section id="metalOrder" aria-live="polite" hidden></section>
 <div class="pdfcontrols">
 <button id="makePDF">PDF作成</button>
 <button id="sharePDF" hidden>PDFを共有（LINEなど）</button>
@@ -108,7 +109,6 @@
 <button id="printPDF">印刷・PDF保存（予備）</button>
 <p id="pdfStatus" class="muted" aria-live="polite"></p>
 </div>
-<section id="metalOrder" aria-live="polite" hidden></section>
 </div>
 </main>
 
@@ -530,8 +530,6 @@ const rows=groupMetalCuts(p,plan);
 box.innerHTML=`<h2>金物手配図（mm）</h2>
 <p class="muted">SUS 13S ／ 定尺4,000mm ／ ${plan.four?'45°は外々の長寸':'両端直角'} </p>
 <div class="metal-figure">${metalOverview(p,plan)}</div>
-${stripDrawings(plan.across,'上・下（左から）',plan.four).map(svg=>`<div class="metal-figure">${svg}</div>`).join('')}
-${stripDrawings(plan.upright,'左・右（上から）',plan.four).map(svg=>`<div class="metal-figure">${svg}</div>`).join('')}
 <h3>手配寸法</h3>
 <table><thead><tr><th>位置</th><th>長さ</th><th>本数</th><th>カット</th></tr></thead><tbody>
 ${rows.map(a=>`<tr><td>${a.axis}</td><td>${fmt(a.length)}</td><td>${a.qty}本</td><td>${a.shape}</td></tr>`).join('')}
@@ -629,7 +627,12 @@ im.src=url
 });
 
 const pages=[];
-let index=0;
+const mirrorGroups=groupRows(p.rows);
+const plan=metalOrderPlan(p);
+const metalValid=p.frame==='none'||(plan.across.length>0&&(!plan.four||plan.upright.length>0));
+const metalGroups=metalValid?groupMetalCuts(p,plan):[];
+const metalTotal=metalGroups.reduce((sum,a)=>sum+a.qty,0);
+let mi=0,ki=0;
 
 do{
 
@@ -638,69 +641,77 @@ c.width=1600;
 c.height=1131;
 
 const ctx=c.getContext('2d');
-
 ctx.fillStyle='#fff';
 ctx.fillRect(0,0,1600,1131);
 
-const text=(t,x,y,size=25,color='#172334',bold=false,align='left')=>{
+const text=(t,x,y,size=25,color='#172334',bold=false,align='left',maxWidth)=>{
 ctx.fillStyle=color;
 ctx.font=`${bold?'bold ':''}${size}px sans-serif`;
 ctx.textAlign=align;
-ctx.fillText(t,x,y)
+if(maxWidth)ctx.fillText(t,x,y,maxWidth);else ctx.fillText(t,x,y);
 };
 
-text('鏡割付・製作寸法',64,70,42,'#172334',true);
-
-text(`W${fmt(p.w)} × H${fmt(p.h)} mm  ／ MR${p.thickness} ／ ${p.n}枚 ／ 目地 ${fmt(p.g)}mm`,64,117,27);
-
+text(pages.length?'鏡割付・製作寸法（続き）':'鏡割付・製作寸法',64,70,42,'#172334',true);
+text(`W${fmt(p.w)} × H${fmt(p.h)} mm  ／ MR${p.thickness} ／ ${p.n}枚 ／ 目地 ${fmt(p.g)}mm`,64,117,27,'#172334',false,'left',1472);
 text(`${p.frame==='four'?'四方金物':p.frame==='tb'?'上下のみ':'金物なし（鏡のみ）'} ／ ${p.mode==='cut'?'製作寸法均等':'見え掛かり均等'}　総重量 ${p.total.toFixed(1)}kg`,64,153,25);
 
 let y=190;
-
-if(index===0){
+if(pages.length===0){
 const scale=Math.min(1472/im.naturalWidth,390/im.naturalHeight);
 const iw=im.naturalWidth*scale,ih=im.naturalHeight*scale;
 ctx.drawImage(im,(1600-iw)/2,y,iw,ih);
 y+=ih+40;
 }
 
-text('製作寸法一覧（mm）',64,y,30,'#172334',true);
-y+=19;
-
+// 鏡は同じ出来寸法ごとに集計し、金物は画面の手配寸法表と同じデータを使う。
+const mx=64,mw=686,kx=790,kw=746;
+const blue='#125bc4',ink='#172334';
+text('鏡の出来寸法（mm）',mx,y,30,ink,true);
+text('金物手配寸法（mm）',kx,y,30,ink,true);
+const hy=y+16,headerH=42,rowH=48;
 ctx.fillStyle='#e6edf2';
-ctx.fillRect(64,y,1472,44);
-y+=31;
+ctx.fillRect(mx,hy,mw,headerH);
+ctx.fillRect(kx,hy,kw,headerH);
+text('W × H',mx+14,hy+29,25,ink,true);
+text('枚数',mx+mw-14,hy+29,25,ink,true,'right');
+const metalCols=[kx+14,kx+326,kx+438,kx+kw-14];
+['位置','長さ','本数','カット'].forEach((t,i)=>text(t,metalCols[i],hy+29,24,ink,true,i?'right':'left'));
 
-const cols=[100,460,820,1170,1480];
-
-['No.','W','H','見えW※','重量 kg'].forEach((t,i)=>text(t,cols[i],y,25,'#172334',true,i?'right':'left'));
-
-y+=40;
-
-while(index<p.rows.length&&y<=1000){
-
-const a=p.rows[index++];
-
-const vals=[String(a.i),fmt(a.cut),fmt(p.mh),fmt(a.vis),a.kg.toFixed(1)];
-
-vals.forEach((t,i)=>text(t,cols[i],y,25,i===1||i===2?'#125bc4':'#172334',i===1||i===2,i?'right':'left'));
-
-ctx.strokeStyle='#d4d9df';
-ctx.beginPath();
-ctx.moveTo(64,y+12);
-ctx.lineTo(1536,y+12);
-ctx.stroke();
-
-y+=38;
+const line=(x,w,yy)=>{
+ctx.strokeStyle='#d4d9df';ctx.lineWidth=1.25;
+ctx.beginPath();ctx.moveTo(x,yy);ctx.lineTo(x+w,yy);ctx.stroke();
+};
+const firstRow=hy+headerH+36;
+const capacity=Math.max(1,Math.floor((994-firstRow)/rowH)+1);
+let mCount=0,kCount=0;
+while(mi<mirrorGroups.length&&mCount<capacity){
+const a=mirrorGroups[mi++],yy=firstRow+mCount*rowH;
+text(`${fmt(a.cut)} × ${fmt(p.mh)}`,mx+14,yy,29,blue,true,'left',mw-146);
+text(`${a.qty}枚`,mx+mw-14,yy,29,ink,true,'right');
+line(mx,mw,yy+14);
+mCount++;
+}
+while(ki<metalGroups.length&&kCount<capacity){
+const a=metalGroups[ki++],yy=firstRow+kCount*rowH;
+[a.axis,fmt(a.length),`${a.qty}本`,a.shape].forEach((t,i)=>
+text(t,metalCols[i],yy,i===1||i===2?27:24,i===1?blue:ink,i===1||i===2,i?'right':'left',i===1?190:undefined));
+line(kx,kw,yy+14);
+kCount++;
 }
 
-text(`幅の切り捨て余り ${fmt(p.rem)}mm ／ 高さ ${fmt(p.rawH-p.mh)}mm　※見えWは理論値・発注前要確認`,64,1075,21);
+if(pages.length===0&&!metalGroups.length){
+text(p.frame==='none'?'金物なし（手配不要）':'金物寸法を確認してください。',kx+14,firstRow,27,metalValid?'#586575':'#c12626',true);
+kCount=1;
+}
+const totalsY=Math.min(1045,firstRow+Math.max(mCount,kCount,1)*rowH+12);
+if(mi===mirrorGroups.length)text(`鏡 合計 ${p.n}枚`,mx+mw-14,totalsY,30,blue,true,'right');
+if(ki===metalGroups.length&&metalValid)text(`金物 合計 ${metalTotal}本`,kx+kw-14,totalsY,30,blue,true,'right');
 
-text(`${pages.length+1}`,1536,1075,21,'#172334',false,'right');
-
+text(`幅の切り捨て余り ${fmt(p.rem)}mm ／ 高さ ${fmt(p.rawH-p.mh)}mm　※発注前要確認`,64,1090,20);
+text(`${pages.length+1}`,1536,1090,21,ink,false,'right');
 pages.push(jpegBytes(c));
 
-}while(index<p.rows.length);
+}while(mi<mirrorGroups.length||ki<metalGroups.length);
 
 return makePDFBytes(pages)
 
