@@ -3,7 +3,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no">
 <title>鏡割付計算アプリ</title>
 <link rel="apple-touch-icon" href="./IMG_1295.png?v=20261218-2">
 <link rel="icon" type="image/png" href="./IMG_1295.png?v=20261218-2">
@@ -34,6 +34,8 @@
 .countrow .mirror-type{gap:4px}
 .countrow .mirror-type button{font-size:13px;min-height:46px;padding:8px 2px;white-space:nowrap}
 @media(max-width:359px){.countrow{grid-template-columns:minmax(0,1fr) auto 28px 43px 28px;gap:3px}.countrow label{font-size:12px}.countrow .mirror-type{gap:3px}.countrow .mirror-type button{font-size:11px;padding:6px 1px}}
+/* iPhone: 誤操作によるピンチ・ダブルタップズームを防止。スクロールは維持。 */
+html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
 </style>
 </head>
 <body>
@@ -124,6 +126,15 @@
 </main>
 
 <script>
+// iOS Safari が viewport の拡大制限を無視する場合にも対策する。
+for(const type of ['gesturestart','gesturechange']){
+  document.addEventListener(type,event=>event.preventDefault(),{passive:false});
+}
+document.addEventListener('touchmove',event=>{
+  if(event.touches.length>1 && event.cancelable)event.preventDefault();
+},{passive:false});
+
+
 const $=id=>document.getElementById(id);
 const sides=[['l','左'],['r','右'],['t','上'],['b','下']];
 
